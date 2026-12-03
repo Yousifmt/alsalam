@@ -158,7 +158,7 @@ export default {
         'aurora-3': 'aurora-3 26s ease-in-out infinite',
         'grid-move': 'grid-move 2.8s linear infinite',
         'ping-soft': 'ping-soft 2.4s cubic-bezier(0, 0, 0.2, 1) infinite',
-        'gradient-x': 'gradient-x 6s ease-in-out infinite',
+        'gradient-x': 'gradient-x 6s steps(45) infinite',
         caret: 'caret 1s steps(1) infinite',
         'scroll-cue': 'scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite',
         'pulse-glow': 'pulse-glow 5s ease-in-out infinite',

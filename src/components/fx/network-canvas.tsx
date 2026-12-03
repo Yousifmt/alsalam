@@ -8,10 +8,12 @@ type Particle = { x: number; y: number; vx: number; vy: number; r: number; tone:
 // brand orange, indigo, ice-white
 const TONES = ["245,130,31", "129,140,248", "226,232,255"] as const;
 const POINTER_RADIUS = 190;
+const FRAME_MS = 1000 / 30;
 
 /**
  * Interactive "network" background: drifting nodes that link up when close,
  * and reach toward the visitor's cursor (or finger) with orange threads.
+ * Draws at 30 frames a second and holds still while the page scrolls, to stay light.
  * Pauses when off-screen or in a background tab; static for reduced motion.
  */
 export function NetworkCanvas({ className }: { className?: string }) {
@@ -23,7 +25,7 @@ export function NetworkCanvas({ className }: { className?: string }) {
     if (!canvas || !ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const pointer = { x: 0, y: 0, active: false };
     let particles: Particle[] = [];
     let width = 0;
@@ -58,7 +60,7 @@ export function NetworkCanvas({ className }: { className?: string }) {
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       linkDist = width < 640 ? 105 : 145;
-      const target = Math.max(22, Math.min(95, Math.round((width * height) / 15000)));
+      const target = Math.max(22, Math.min(75, Math.round((width * height) / 17000)));
       if (particles.length > target) particles.length = target;
       while (particles.length < target) particles.push(spawn());
       for (const p of particles) {
@@ -88,11 +90,8 @@ export function NetworkCanvas({ className }: { className?: string }) {
     };
     const step = (strength: number) => Math.min(STEPS - 1, Math.floor(strength * STEPS));
 
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      const linkSq = linkDist * linkDist;
+    const move = () => {
       const pointerSq = POINTER_RADIUS * POINTER_RADIUS;
-
       for (const p of particles) {
         if (pointer.active) {
           const dx = pointer.x - p.x;
@@ -118,7 +117,12 @@ export function NetworkCanvas({ className }: { className?: string }) {
         if (p.y < -10) p.y = height + 10;
         else if (p.y > height + 10) p.y = -10;
       }
+    };
 
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const linkSq = linkDist * linkDist;
+      const pointerSq = POINTER_RADIUS * POINTER_RADIUS;
       ctx.lineWidth = 0.7;
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
@@ -158,9 +162,15 @@ export function NetworkCanvas({ className }: { className?: string }) {
       }
     };
 
-    const loop = () => {
-      draw();
+    let drawnAt = 0;
+    const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
+      // -2: screens don't tick exactly every 16.7ms, and a late frame shouldn't wait for the next one
+      if (now - drawnAt < FRAME_MS - 2 || document.documentElement.hasAttribute("data-scrolling")) return;
+      drawnAt = now;
+      move(); // two steps per drawn frame keep the same speed as 60fps
+      move();
+      draw();
     };
     const start = () => {
       if (running || reduceMotion) return;

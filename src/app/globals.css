@@ -230,7 +230,8 @@
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    animation: beam-spin 6s linear infinite;
+    /* 30 steps a second: this effect repaints, so don't do it on every frame */
+    animation: beam-spin 6s steps(180) infinite;
     pointer-events: none;
   }
   .border-beam::after {
@@ -395,6 +396,14 @@ img {
   animation-play-state: paused !important;
 }
 
+/* Looping animations hold still while the page is moving (see components/fx/smooth-scroll.tsx).
+   One-time entrances are not matched, so content still appears as you scroll. */
+html[data-scrolling] :is([class*="animate-"], .month-cell),
+html[data-scrolling] .border-beam::before,
+html[data-scrolling] .btn-glow::after {
+  animation-play-state: paused !important;
+}
+
 /* Film grain over the whole page, for depth */
 .grain {
   pointer-events: none;
@@ -422,12 +431,10 @@ img {
   from {
     opacity: 0;
     transform: translate3d(0, 28px, 0);
-    filter: blur(10px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 

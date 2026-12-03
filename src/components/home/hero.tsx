@@ -178,7 +178,7 @@ function Backdrop({ spotRef }: { spotRef: RefObject<HTMLDivElement> }) {
 function MobileEmblem() {
   return (
     <div aria-hidden className="hero-in relative mx-auto mb-8 h-28 w-28 sm:h-32 sm:w-32 lg:hidden">
-      <div className="absolute -inset-8 rounded-full bg-[radial-gradient(closest-side,rgba(245,130,31,0.42),rgba(99,102,241,0.16)_60%,transparent)] blur-xl animate-pulse-glow" />
+      <div className="absolute -inset-8 rounded-full bg-[radial-gradient(closest-side,rgba(245,130,31,0.42),rgba(99,102,241,0.16)_60%,transparent)] animate-pulse-glow" />
       <Ring
         className="inset-0 border-white/[0.1] animate-spin-slower"
         dots={[
@@ -244,7 +244,7 @@ function OrbitVisual({
   return (
     <div className="hero-in relative mx-auto aspect-square w-full max-w-[540px]" style={enterDelay(200)}>
       <motion.div style={{ rotateX, rotateY, transformPerspective: 1000 }} className="absolute inset-0">
-        <div className="absolute inset-[14%] rounded-full bg-[radial-gradient(closest-side,rgba(245,130,31,0.45),rgba(99,102,241,0.18)_55%,transparent)] blur-2xl animate-pulse-glow" />
+        <div className="absolute inset-[14%] rounded-full bg-[radial-gradient(closest-side,rgba(245,130,31,0.45),rgba(99,102,241,0.18)_55%,transparent)] animate-pulse-glow" />
         <Ring
           className="inset-0 border-white/[0.08] animate-spin-slower"
           dots={[

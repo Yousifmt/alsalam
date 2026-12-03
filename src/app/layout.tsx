@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { LanguageProvider } from "@/components/lang-context";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
 import { PauseOffscreen } from "@/components/fx/pause-offscreen";
+import { SmoothScroll } from "@/components/fx/smooth-scroll";
 import { FloatingWhatsApp } from "@/components/fx/floating-whatsapp";
 import { PublicOnly } from "@/components/public-only";
 import type { Lang } from "@/lib/site";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header />
           </PublicOnly>
           <PauseOffscreen />
+          <SmoothScroll />
           <main className="flex-grow">{children}</main>
           <PublicOnly>
             <Footer />
