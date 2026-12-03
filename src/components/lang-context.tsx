@@ -5,11 +5,14 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import type { Lang } from "@/lib/site";
 
-type Lang = "en" | "ar";
+export type { Lang };
+
 type Ctx = {
   lang: Lang;
   isArabic: boolean;
@@ -18,21 +21,45 @@ type Ctx = {
 };
 
 const LanguageCtx = createContext<Ctx | null>(null);
+const KEY = "lang";
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => {
-    if (typeof window === "undefined") return "en";
-    const saved = window.localStorage.getItem("lang") as Lang | null;
-    return saved === "ar" ? "ar" : "en";
-  });
+function persist(lang: Lang) {
+  const root = document.documentElement;
+  root.setAttribute("lang", lang);
+  root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+  try {
+    window.localStorage.setItem(KEY, lang);
+  } catch {}
+  // The server reads this cookie, so the next page load is rendered in the right language.
+  document.cookie = `${KEY}=${lang}; path=/; max-age=31536000; samesite=lax`;
+}
 
-  // persist & reflect on <html>
+export function LanguageProvider({
+  children,
+  initialLang = "en",
+}: {
+  children: ReactNode;
+  initialLang?: Lang;
+}) {
+  // initialLang comes from the cookie on the server, so the first client render matches the HTML.
+  const [lang, setLang] = useState<Lang>(initialLang);
+  const checkedLegacy = useRef(false);
+
   useEffect(() => {
-    try {
-      window.localStorage.setItem("lang", lang);
-    } catch {}
-    document.documentElement.setAttribute("lang", lang);
-    document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    if (!checkedLegacy.current) {
+      checkedLegacy.current = true;
+      // Visitors from before the cookie existed only have their choice in localStorage.
+      const hasCookie = new RegExp(`(?:^|;\\s*)${KEY}=`).test(document.cookie);
+      let saved: string | null = null;
+      try {
+        saved = window.localStorage.getItem(KEY);
+      } catch {}
+      if (!hasCookie && (saved === "ar" || saved === "en") && saved !== lang) {
+        setLang(saved);
+        return;
+      }
+    }
+    persist(lang);
   }, [lang]);
 
   const value = useMemo(

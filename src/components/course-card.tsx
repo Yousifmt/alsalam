@@ -1,156 +1,127 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter, usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Calendar, Clock, Globe,
-  ShieldCheck, Laptop2, type LucideIcon
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { ArrowUpRight, Clock, Globe, Laptop2, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
+import { trackSpotlight } from "@/components/fx/spotlight-card";
+import type { Course } from "@/lib/courses";
+import { whatsappLink } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-const ICONS: Record<string, LucideIcon> = { ShieldCheck, Laptop2 };
+const ICONS: Record<Course["icon"], LucideIcon> = { Laptop2, ShieldCheck };
 
-interface CourseCardProps {
-  slug: string;
-  title: string;
-  icon: keyof typeof ICONS | string;
-  description: string;
-  duration: string;
-  mode: string;
-  startDate: string;
-  registrationLink: string;
-  image: { src: string; aiHint?: string };
-  className?: string;
-}
-
+/** Course card: tilts in 3D toward the cursor, glows along its border, zooms its image. */
 export function CourseCard({
-  slug, title, icon, description,
-  duration, mode, startDate, registrationLink, image, className,
-}: CourseCardProps) {
-  const router = useRouter();
-  const pathname = usePathname() || "/";
-  const currentLang = pathname.split("/")[1];
-  const langPrefix =
-    currentLang === "ar" || currentLang === "en" ? `/${currentLang}` : "";
+  course,
+  className,
+  priority = false,
+}: {
+  course: Course;
+  className?: string;
+  /** Set when the card is above the fold (the /courses page), so its photo loads first */
+  priority?: boolean;
+}) {
+  const { lang, isArabic } = useLanguage();
+  const c = course[lang];
+  const Icon = ICONS[course.icon];
+  const reduce = useReducedMotion();
 
-  const Icon = ICONS[String(icon)] ?? ShieldCheck;
-  const { isArabic } = useLanguage();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), { stiffness: 170, damping: 18 });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-5, 5]), { stiffness: 170, damping: 18 });
 
   const L = isArabic
-    ? { duration: "المدة", mode: "النظام", startDate: "تاريخ البدء", view: "عرض المحتوى", register: "سجّل الآن" }
-    : { duration: "Duration", mode: "Mode", startDate: "Start Date", view: "View material", register: "Register Now" };
+    ? { details: "التفاصيل", register: "سجّل الآن" }
+    : { details: "Details", register: "Register" };
 
-  const openDetails = () => router.push(`${langPrefix}/courses/${slug}`);
-  const openRegistration = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    window.open(registrationLink, "_blank", "noopener,noreferrer");
-  };
+  const href = `/courses/${course.slug}`;
 
   return (
-    <Card
-      role="link"
-      tabIndex={0}
-      onClick={openDetails}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && openDetails()}
-      className={cn(
-        "overflow-hidden shadow-lg transition-transform duration-300 hover:scale-[1.02] hover:shadow-2xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/60",
-        className
-      )}
+    <motion.article
+      onPointerMove={(e) => {
+        trackSpotlight(e);
+        if (reduce || e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set((e.clientX - r.left) / r.width - 0.5);
+        my.set((e.clientY - r.top) / r.height - 0.5);
+      }}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
+      className={cn("spotlight glass-card group relative flex h-full flex-col overflow-hidden rounded-[28px]", className)}
     >
-      <div className="md:flex">
-        <div className="md:w-1/3">
+      {/* Image */}
+      <div className="relative aspect-[16/9]">
+        {/* The photo melts into the glass body instead of ending on a hard edge */}
+        <div className="mask-fade-bottom absolute inset-0 overflow-hidden">
           <Image
-            src={image.src}
-            alt={title}
-            width={400}
-            height={400}
-            className="w-full h-full object-cover"
-            data-ai-hint={image.aiHint}
+            src={course.image.src}
+            alt={course.title}
+            fill
+            sizes="(min-width: 1024px) 600px, 100vw"
+            priority={priority}
+            className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
+            data-ai-hint={course.image.aiHint}
           />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-transparent" />
         </div>
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-5">
+          <span className="rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-md">
+            {c.level}
+          </span>
+        </div>
+        <span className="absolute bottom-4 start-5 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-amber to-primary text-[#170b02] shadow-[0_10px_30px_-6px_rgba(245,130,31,0.7)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-6deg]">
+          <Icon className="h-7 w-7" />
+        </span>
+      </div>
 
-        <div className="md:w-2/3">
-          <CardContent
-            dir={isArabic ? "rtl" : "ltr"}
-            className={cn("p-6 md:p-8", isArabic ? "text-right" : "text-left")}
+      {/* Body */}
+      <div className="flex flex-1 flex-col p-6 pt-4 md:p-8 md:pt-5">
+        <h3 className="font-display text-2xl font-semibold text-white md:text-3xl">
+          {/* Stretched link: the whole card opens the course */}
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:rounded-[28px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary/70"
           >
-            {/* icon + title + description */}
-            <div className={cn("flex items-start gap-4 mb-6", "flex-row")}>
-              <div className="bg-primary/10 text-primary p-3 rounded-full shrink-0">
-                <Icon className="h-6 w-6" />
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold font-headline">{title}</h2>
-                <p className="text-muted-foreground">{description}</p>
-              </div>
-            </div>
+            <bdi>{course.title}</bdi>
+          </Link>
+        </h3>
+        <p className="mt-2 leading-relaxed text-muted-foreground">{c.description}</p>
 
-            {/* INFO STRIP — mobile: one row + smaller; desktop unchanged */}
-            <div className="mb-6">
-              <div
-                className={cn(
-                  // mobile: horizontal row, small text
-                  "flex items-start justify-between gap-3 text-xs",
-                  // ≥sm: back to 3-column grid & normal text
-                  "sm:grid sm:grid-cols-3 sm:gap-6 sm:max-w-3xl sm:mx-auto sm:text-sm sm:justify-items-center"
-                )}
-              >
-                {[
-                  { I: Clock, label: L.duration, value: duration },
-                  { I: Globe, label: L.mode, value: mode },
-                  { I: Calendar, label: L.startDate, value: startDate },
-                ].map(({ I, label, value }) => (
-                  <div
-                    key={label}
-                    className={cn(
-                      "flex items-center gap-2 min-w-0",
-                      isArabic
-                        ? "flex-row text-right"
-                        : "flex-row"
-                    )}
-                  >
-                    {/* smaller icon on mobile, normal on ≥sm */}
-                    <I className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
-                    <div className="min-w-0">
-                      <p className="font-semibold whitespace-nowrap">{label}</p>
-                      <p className="text-muted-foreground truncate">{value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <ul className="mt-5 flex flex-wrap gap-2">
+          <li className="chip">
+            <Clock className="h-3.5 w-3.5 text-primary" />
+            {c.duration}
+          </li>
+          <li className="chip">
+            <Globe className="h-3.5 w-3.5 text-primary" />
+            {c.mode}
+          </li>
+        </ul>
 
-            {/* buttons */}
-            <div
-              className={cn(
-                "flex flex-col sm:flex-row gap-4",
-                isArabic ? "sm:flex-row-reverse sm:justify-center" : "sm:justify-center"
-              )}
-            >
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                className="w-full sm:w-auto"
-                onClick={(e) => { e.stopPropagation(); openDetails(); }}
-              >
-                {L.view}
-              </Button>
-              <Button
-                type="button"
-                size="lg"
-                className="w-full sm:w-auto"
-                onClick={openRegistration}
-              >
-                {L.register}
-              </Button>
-            </div>
-          </CardContent>
+        <div className="relative z-10 mt-auto flex gap-3 pt-7">
+          <a
+            href={whatsappLink(c.registrationMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-glow inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold"
+          >
+            {L.register}
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+          <Link
+            href={href}
+            className="btn-glass inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium"
+          >
+            {L.details}
+          </Link>
         </div>
       </div>
-    </Card>
+    </motion.article>
   );
 }

@@ -1,17 +1,20 @@
 "use client";
 
-import Link from "next/link";
+import { ArrowUpRight, Instagram, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
 import { ContactCard } from "@/components/contact-card";
 import { ContactForm } from "./contact-form";
-import { Phone, Linkedin, Mail, Send, Instagram } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { useLanguage } from "@/components/lang-context";
+import { PageHero } from "@/components/fx/page-hero";
+import { WhatsAppIcon } from "@/components/fx/icons";
+import { SITE, WA_MESSAGES, whatsappLink } from "@/lib/site";
 
 export default function ContactPage() {
-  const { isArabic } = useLanguage();
+  const { isArabic, lang } = useLanguage();
 
   const copy = isArabic
     ? {
+        eyebrow: "تواصل",
         title: "تواصل معنا",
         subtitle: "نحن هنا لمساعدتك. تواصل عبر أي قناة أدناه أو عبّئ النموذج.",
         options: {
@@ -24,11 +27,12 @@ export default function ContactPage() {
           formCta: "عبّئ النموذج",
         },
         location: "موقعنا",
+        maps: "افتح في خرائط Google",
       }
     : {
+        eyebrow: "Contact",
         title: "Get in Touch",
-        subtitle:
-          "We're here to help. Contact us through any of the channels below, or fill out the form.",
+        subtitle: "We're here to help. Contact us through any of the channels below, or fill out the form.",
         options: {
           callOnly: "Call only",
           whatsapp: "WhatsApp Chat",
@@ -39,94 +43,90 @@ export default function ContactPage() {
           formCta: "Fill out our form",
         },
         location: "Our Location",
+        maps: "Open in Google Maps",
       };
 
-  const WhatsAppIcon = (props: any) => (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24" height="24" viewBox="0 0 24 24"
-      fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" {...props}
-    >
-      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-    </svg>
-  );
-
   const contactOptions = [
-    { icon: Phone, title: copy.options.callOnly, value: "17686200", href: "tel:+97317686200" },
-    { icon: WhatsAppIcon, title: copy.options.whatsapp, value: "wa.me/97317686200", href: "https://wa.me/97317686200" },
-    { icon: Mail, title: copy.options.email, value: "Dr.m@alsalamtraining.com", href: "mailto:Dr.m@alsalamtraining.com" },
+    { icon: Phone, title: copy.options.callOnly, value: SITE.phone, href: SITE.phoneHref },
+    { icon: WhatsAppIcon, title: copy.options.whatsapp, value: `wa.me/${SITE.whatsappNumber}`, href: whatsappLink(WA_MESSAGES.general[lang]) },
+    { icon: Mail, title: copy.options.email, value: SITE.email, href: `mailto:${SITE.email}` },
     { icon: Send, title: copy.options.sendMsg, value: copy.options.formCta, href: "#contact-form" },
-    { icon: Instagram, title: copy.options.ig, value: "@alsalam.training.bh", href: "https://www.instagram.com/alsalam.training.bh/" },
-    { icon: Linkedin, title: copy.options.li, value: "Al-Salam Training Centre", href: "https://www.linkedin.com/company/al-salam-training-centre/" },
+    { icon: Instagram, title: copy.options.ig, value: SITE.instagram.handle, href: SITE.instagram.href },
+    { icon: Linkedin, title: copy.options.li, value: SITE.linkedin.label, href: SITE.linkedin.href },
   ];
 
   return (
-    <div className="container mx-auto px-4 py-12 md:py-24 lg:py-32" dir={isArabic ? "rtl" : "ltr"}>
-      {/* Header */}
-      <div className="text-center mb-12">
-        <Reveal>
-          <h1 className="text-4xl font-bold font-headline tracking-tighter sm:text-5xl md:text-6xl">
-            {copy.title}
-          </h1>
-        </Reveal>
-        <Reveal delay={120}>
-          <p className="mt-4 max-w-2xl mx-auto text-muted-foreground md:text-xl">
-            {copy.subtitle}
-          </p>
-        </Reveal>
-      </div>
+    <div dir={isArabic ? "rtl" : "ltr"}>
+      <PageHero eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle} />
 
       {/* Contact options */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {contactOptions.map((option, index) => (
-          <Reveal key={option.title} delay={index * 120 + 100}>
-            <ContactCard
-              Icon={option.icon as any}
-              title={option.title}
-              value={option.value}
-              href={option.href}
-            />
-          </Reveal>
-        ))}
-      </div>
-
-      {/* Form */}
-      <div id="contact-form" className="mt-16 md:mt-24 scroll-mt-24">
-        <Reveal delay={100}>
-          <ContactForm />
-        </Reveal>
-      </div>
-
-      {/* Location */}
-      <div className="mt-16 md:mt-24">
-        <Reveal>
-          <h2 className="text-3xl font-bold font-headline text-center mb-8">
-            {copy.location}
-          </h2>
-        </Reveal>
-        <div className="max-w-4xl mx-auto">
-          <Reveal delay={120}>
-            <div className="relative rounded-lg overflow-hidden shadow-2xl">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3579.094215278784!2d50.5332850759381!3d26.22591697706318!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e49a8ad0504e765%3A0x153924e650d9972b!2sAl%20Salam%20Training%20Centre!5e0!3m2!1sen!2sbh!4v1722426462615!5m2!1sen!2sbh"
-                width="100%" height="250" style={{ border: 0 }}
-                allowFullScreen loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Al Salam Training Centre Location"
-              />
-              <Link
-                href="https://maps.app.goo.gl/roveiLnUGFJL1KaQ7"
-                target="_blank" rel="noopener noreferrer"
-                className="absolute inset-0 z-10 cursor-pointer"
-                aria-label="Navigate to location"
-              >
-                <div className="sr-only">Navigate to our location on Google Maps</div>
-              </Link>
-            </div>
-          </Reveal>
+      <section className="container">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {contactOptions.map((option, index) => (
+            <Reveal key={option.title} delay={index * 80} className="h-full">
+              <ContactCard Icon={option.icon} title={option.title} value={option.value} href={option.href} />
+            </Reveal>
+          ))}
         </div>
-      </div>
+      </section>
+
+      {/* Form + location */}
+      <section className="container py-20 md:py-28">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-5 lg:gap-8">
+          <div id="contact-form" className="scroll-mt-28 lg:col-span-3">
+            <Reveal className="h-full">
+              <ContactForm />
+            </Reveal>
+          </div>
+
+          <div className="lg:col-span-2">
+            <Reveal delay={120} className="h-full">
+              <div className="glass-card flex h-full flex-col overflow-hidden rounded-3xl">
+                <div className="p-6 md:p-8">
+                  <h2 className="font-display text-2xl font-semibold text-white">{copy.location}</h2>
+                  <address className="mt-5 flex gap-3 text-sm not-italic leading-relaxed text-muted-foreground">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                    <span>
+                      {SITE.address[lang].map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </span>
+                  </address>
+                </div>
+                <div className="relative mt-auto min-h-[280px] flex-1 overflow-hidden border-t border-white/[0.06]">
+                  <iframe
+                    src={SITE.mapsEmbed}
+                    className="map-dark absolute inset-0 h-full w-full"
+                    style={{ border: 0 }}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Al Salam Training Centre Location"
+                  />
+                  <a
+                    href={SITE.mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute inset-0 z-10"
+                    aria-label={copy.maps}
+                  />
+                  <a
+                    href={SITE.mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-glow absolute bottom-4 start-4 z-20 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold"
+                  >
+                    {copy.maps}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

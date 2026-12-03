@@ -1,140 +1,138 @@
 // src/app/courses/page.tsx
 "use client";
 
+import Link from "next/link";
+import { ArrowUpRight, Compass, Laptop2, ShieldCheck, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { CourseCard } from "@/components/course-card";
+import { CtaBand } from "@/components/cta-band";
 import { useLanguage } from "@/components/lang-context";
-
-// Keep icon as a string key: "Laptop2" | "ShieldCheck"
-type IconKey = "Laptop2" | "ShieldCheck";
-
-type CourseForCard = {
-  slug: string;
-  title: string;
-  icon: IconKey;
-  description: string;
-  duration: string;
-  mode: string;
-  startDate: string;
-  registrationLink: string;
-  image: { src: string; aiHint?: string };
-};
+import { PageHero } from "@/components/fx/page-hero";
+import { SectionHeading } from "@/components/fx/section-heading";
+import { SpotlightCard } from "@/components/fx/spotlight-card";
+import { IconBadge } from "@/components/home/why-us";
+import { COURSES } from "@/lib/courses";
 
 export default function CoursesPage() {
   const { isArabic } = useLanguage();
 
-  // Page copy (headings/paragraphs) by locale
   const copy = isArabic
     ? {
-        title: "الدورات التدريبية",
+        eyebrow: "الدورات التدريبية",
+        title: "شهادات تنقل مسيرتك إلى الأمام",
         subtitle: "استكشف دوراتنا الاحترافية المصمّمة للارتقاء بمسارك الوظيفي.",
+        helperEyebrow: "لست متأكدًا من أين تبدأ؟",
+        helperTitle: "اعثر على نقطة انطلاقك",
+        options: [
+          {
+            slug: "comptia-a-plus",
+            icon: Laptop2,
+            when: "جديد في عالم التقنية؟",
+            then: "ابدأ بـ CompTIA A+‎",
+            why: "يكفي الإلمام الأساسي بالحاسوب — ابنِ أساسك في العتاد وأنظمة التشغيل واستكشاف الأعطال.",
+          },
+          {
+            slug: "comptia-security-plus",
+            icon: ShieldCheck,
+            when: "تعرف أساسيات الشبكات؟",
+            then: "انطلق مع CompTIA Security+‎",
+            why: "انتقل إلى الأمن السيبراني: التهديدات، والهندسة الآمنة، والاستجابة للحوادث.",
+          },
+        ],
         more: "دورات أخرى قريبًا!",
+        moreBody: "أخبرنا بما تودّ تعلّمه لاحقًا، وسنضعه في الحسبان.",
+        moreCta: "اقترح دورة",
         dir: "rtl" as const,
       }
     : {
-        title: "Our Courses",
-        subtitle:
-          "Explore our range of professional courses designed to advance your career.",
+        eyebrow: "Our Courses",
+        title: "Certifications that move your career forward",
+        subtitle: "Explore our range of professional courses designed to advance your career.",
+        helperEyebrow: "Not sure where to start?",
+        helperTitle: "Find your starting point",
+        options: [
+          {
+            slug: "comptia-a-plus",
+            icon: Laptop2,
+            when: "New to IT?",
+            then: "Start with CompTIA A+",
+            why: "Only basic computer skills needed — build your foundation in hardware, operating systems and troubleshooting.",
+          },
+          {
+            slug: "comptia-security-plus",
+            icon: ShieldCheck,
+            when: "Know networking basics?",
+            then: "Go for CompTIA Security+",
+            why: "Move into cybersecurity: threats, secure architecture and incident response.",
+          },
+        ],
         more: "More courses coming soon!",
+        moreBody: "Tell us what you’d like to learn next — we’re listening.",
+        moreCta: "Suggest a course",
         dir: "ltr" as const,
       };
 
-  // Course cards’ content (localized)
-  const COURSES: CourseForCard[] = isArabic
-    ? [
-        {
-          slug: "comptia-a-plus",
-          title: "CompTIA A+",
-          icon: "Laptop2",
-          description:
-            "ابدأ مسيرتك في تقنية المعلومات مع +CompTIA. تتعلم أساسيات العتاد وأنظمة التشغيل واستكشاف الأعطال ومهارات الدعم لأدوار الـ IT المبتدئة.",
-          duration: "شهر واحد",
-          mode: "حضوري",
-          startDate: "دفعات جديدة كل شهر",
-          registrationLink:
-            "https://wa.me/97317686200?text=أنا%20مهتم%20بدورة%20CompTIA%20A%2B",
-          image: {
-            src: "/images/Information-Technology.jpg",
-            aiHint: "computer technician and hardware",
-          },
-        },
-        {
-          slug: "comptia-security-plus",
-          title: "CompTIA Security+",
-          icon: "ShieldCheck",
-          description:
-            "طوّر مسيرتك في الأمن السيبراني مع شهادة CompTIA Security+ المعترف بها عالميًا. يغطي هذا المسار أساسيات الأمن مثل تقييم المخاطر، الاستجابة للحوادث، والتحقيقات الجنائية والمزيد.",
-          duration: "أسبوعان",
-          mode: "حضوري",
-          startDate: "دفعات جديدة كل شهر",
-          registrationLink:
-            "https://wa.me/97317686200?text=أنا%20مهتم%20بدورة%20CompTIA%20Security%2B",
-          image: { src: "/images/cybersecurity.jpg", aiHint: "cybersecurity network" },
-        },
-      ]
-    : [
-        {
-          slug: "comptia-a-plus",
-          title: "CompTIA A+",
-          icon: "Laptop2",
-          description:
-            "Start your IT career with CompTIA A+. This course provides foundational knowledge in hardware, operating systems, troubleshooting, and support skills needed for entry-level IT roles.",
-          duration: "1 Month",
-          mode: "In-person",
-          startDate: "New batches every month",
-          registrationLink:
-            "https://wa.me/97317686200?text=I'm%20interested%20in%20the%20CompTIA%20A%2B%20course.",
-          image: {
-            src: "/images/Information-Technology.jpg",
-            aiHint: "computer technician and hardware",
-          },
-        },
-        {
-          slug: "comptia-security-plus",
-          title: "CompTIA Security+",
-          icon: "ShieldCheck",
-          description:
-            "Build your cybersecurity career with the globally recognized CompTIA Security+ certification. Covers risk assessment, incident response, forensics, and more.",
-          duration: "2 Weeks",
-          mode: "In-person",
-          startDate: "New batches every month",
-          registrationLink:
-            "https://wa.me/97317686200?text=I'm%20interested%20in%20the%20CompTIA%20Security%2B%20course.",
-          image: { src: "/images/cybersecurity.jpg", aiHint: "cybersecurity network" },
-        },
-      ];
-
   return (
-    <div className="bg-background/80" dir={copy.dir}>
-      <div className="container mx-auto px-4 py-12 md:py-24 lg:py-32">
-        {/* Page Header */}
-        <div className="text-center mb-12">
-          <Reveal>
-            <h1 className="text-4xl font-bold font-headline tracking-tighter sm:text-5xl md:text-6xl">
-              {copy.title}
-            </h1>
-          </Reveal>
-          <Reveal delay={120}>
-            <p className="mt-4 max-w-2xl mx-auto text-muted-foreground md:text-xl">
-              {copy.subtitle}
-            </p>
-          </Reveal>
-        </div>
+    <div dir={copy.dir}>
+      <PageHero eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle} />
 
-        {/* Course Cards (CourseCard handles navigation + RTL mirroring) */}
-        <div className="grid gap-10 md:grid-cols-1 lg:grid-cols-1 max-w-4xl mx-auto">
+      {/* Course cards */}
+      <section className="container pb-8">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2 lg:gap-8">
           {COURSES.map((course, index) => (
-            <Reveal key={course.slug} delay={index * 120}>
-              <CourseCard {...course} />
+            <Reveal key={course.slug} delay={index * 120} className="h-full">
+              <CourseCard course={course} priority />
             </Reveal>
           ))}
+        </div>
+      </section>
 
-          {/* Footer Note */}
-          <Reveal delay={COURSES.length * 120 + 100} className="text-center">
-            <h3 className="text-2xl font-bold mt-8">{copy.more}</h3>
+      {/* Which course is right for me? */}
+      <section className="container py-20 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading eyebrow={copy.helperEyebrow} title={copy.helperTitle} />
+
+          <div className="mt-12 grid gap-4 md:grid-cols-2">
+            {copy.options.map((o, i) => (
+              <Reveal key={o.slug} delay={i * 100} className="h-full">
+                <Link href={`/courses/${o.slug}`} className="group block h-full rounded-3xl">
+                  <SpotlightCard className="flex h-full items-start gap-5 p-6 md:p-8">
+                    <IconBadge icon={o.icon} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-muted-foreground">{o.when}</p>
+                      <h3 className="mt-1 font-display text-xl font-semibold text-white md:text-2xl">{o.then}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{o.why}</p>
+                    </div>
+                    <ArrowUpRight className="h-5 w-5 shrink-0 text-white/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:text-primary rtl:-scale-x-100" />
+                  </SpotlightCard>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+
+          {/* More coming soon */}
+          <Reveal className="mt-4" delay={150}>
+            <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center md:flex-row md:text-start">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[0.05] text-brand-amber ring-1 ring-inset ring-white/10">
+                <Sparkles className="h-6 w-6" />
+              </span>
+              <div className="flex-1">
+                <h3 className="font-display text-xl font-semibold text-white">{copy.more}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{copy.moreBody}</p>
+              </div>
+              <Link
+                href="/contact#contact-form"
+                className="btn-glass inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium"
+              >
+                <Compass className="h-4 w-4" />
+                {copy.moreCta}
+              </Link>
+            </div>
           </Reveal>
         </div>
-      </div>
+      </section>
+
+      <CtaBand />
     </div>
   );
 }

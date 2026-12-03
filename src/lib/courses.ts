@@ -1,88 +1,169 @@
-// src/data/courses.ts
-import { ShieldCheck, Laptop2 } from "lucide-react";
+// The course catalogue, in English and Arabic. Cards, the courses page and the
+// course detail pages all read from here — add or edit a course in this file only.
 
-// export icons so components can resolve string keys in one place
-export const ICONS = { ShieldCheck, Laptop2 } as const;
-export type IconKey = "ShieldCheck" | "Laptop2";
+import type { Lang } from "@/lib/site";
 
-export type Course = {
-  slug: string;
-  title: string;
-  icon: IconKey; // string key for client safety
+export type CourseIcon = "Laptop2" | "ShieldCheck";
+export type CourseSlug = "comptia-a-plus" | "comptia-security-plus";
+
+export type CourseCopy = {
+  /** Short text for cards */
   description: string;
+  /** Longer text for the top of the detail page */
+  summary: string;
   duration: string;
   mode: string;
   startDate: string;
-  registrationLink: string;
-  materialsLink?: string;
-  image: { src: string; aiHint?: string };
+  level: string;
+  careers: string[];
   outcomes: string[];
-  prerequisites?: string[];
-  audience?: string[];
+  prerequisites: string[];
+  audience: string[];
   syllabus: { title: string; points: string[] }[];
-  chapters?: string[]; // NEW
+  /** Prefilled WhatsApp message for "Register now" */
+  registrationMessage: string;
 };
+
+export type Course = {
+  slug: CourseSlug;
+  title: string;
+  icon: CourseIcon;
+  image: { src: string; aiHint?: string };
+} & Record<Lang, CourseCopy>;
+
+// U+200E keeps the trailing "+" next to the Latin name inside Arabic sentences.
+const A_PLUS = "CompTIA A+‎";
+const SEC_PLUS = "CompTIA Security+‎";
 
 export const COURSES: Course[] = [
   {
     slug: "comptia-a-plus",
     title: "CompTIA A+",
     icon: "Laptop2",
-    description:
-      "Start your IT career with CompTIA A+. Foundational knowledge in hardware, OS, troubleshooting, and support skills for entry-level IT roles.",
-    duration: "1 Month",
-    mode: "In-person",
-    startDate: "New batches every month",
-    registrationLink:
-      "https://wa.me/97317686200?text=I'm%20interested%20in%20the%20CompTIA%20A%2B%20course.",
     image: { src: "/images/Information-Technology.jpg", aiHint: "computer technician and hardware" },
-    outcomes: [
-      "Build/Configure PCs and peripherals",
-      "Install and support Windows/macOS/Linux basics",
-      "Troubleshoot common HW/OS/network issues",
-    ],
-    prerequisites: ["Basic computer usage"],
-    audience: ["IT beginners", "Helpdesk trainees", "Students shifting to IT"],
-    syllabus: [
-      { title: "Hardware Fundamentals", points: ["CPU, RAM, storage", "Motherboards, PSU, I/O"] },
-      { title: "Operating Systems", points: ["Windows, macOS, Linux basics", "Installations & imaging"] },
-      { title: "Troubleshooting", points: ["Boot issues", "Peripherals", "Documentation & tickets"] },
-    ],
-    chapters: [
-      "Module 1","Module 2","Module 3","Module 4","Module 5",
-      "Module 6","Module 7","Module 8","Module 9","Module 10",
-      "Module 11","Module 12","Module 13","Module 14","Module 15",
-      "Module 16","Module 17","Module 18","Module 19","Module 20",
-      "Module 21","Module 22",
-    ],
+    en: {
+      description:
+        "Your foundation in hardware, operating systems and IT support.",
+      summary:
+        "Start your IT career with CompTIA A+. Foundational knowledge in hardware, operating systems, troubleshooting, and support skills for entry-level IT roles.",
+      duration: "1 Month",
+      mode: "In-person",
+      startDate: "New batches every month",
+      level: "Beginner-friendly",
+      careers: ["IT Support Specialist", "Helpdesk Technician", "Desktop Support"],
+      outcomes: [
+        "Build and configure PCs, laptops, and peripherals",
+        "Install, configure, and support Windows/macOS/Linux basics",
+        "Troubleshoot common hardware, OS, and network issues",
+      ],
+      prerequisites: ["Basic computer usage"],
+      audience: ["IT beginners", "Helpdesk trainees", "Students shifting to IT"],
+      syllabus: [
+        { title: "Hardware Fundamentals", points: ["CPU, RAM, storage", "Motherboards, PSU, I/O"] },
+        { title: "Operating Systems", points: ["Windows, macOS, Linux basics", "Installations & imaging"] },
+        { title: "Troubleshooting", points: ["Boot issues", "Peripherals", "Documentation & tickets"] },
+      ],
+      registrationMessage: "I'm interested in the CompTIA A+ course.",
+    },
+    ar: {
+      description: "أساسك في العتاد وأنظمة التشغيل والدعم التقني.",
+      summary: `ابدأ مسيرتك في تقنية المعلومات مع ${A_PLUS}. تغطي هذه الدورة أساسيات العتاد وأنظمة التشغيل واستكشاف الأخطاء وإصلاحها ومهارات الدعم للأدوار المبتدئة في مجال تقنية المعلومات.`,
+      duration: "شهر واحد",
+      mode: "حضوري",
+      startDate: "دفعات جديدة كل شهر",
+      level: "مناسبة للمبتدئين",
+      careers: ["أخصائي دعم تقني", "فني مكتب المساعدة (Helpdesk)", "دعم أجهزة المستخدمين"],
+      outcomes: [
+        "بناء وتهيئة أجهزة الحاسوب والمحمول والملحقات",
+        "تثبيت وتهيئة ودعم أساسيات Windows / macOS / Linux",
+        "استكشاف مشاكل العتاد وأنظمة التشغيل والشبكات الشائعة وإصلاحها",
+      ],
+      prerequisites: ["إلمام أساسي باستخدام الحاسوب"],
+      audience: [
+        "المبتدئون في تقنية المعلومات",
+        "متدربو مكاتب الدعم الفني (Helpdesk)",
+        "الطلاب الراغبون بالانتقال إلى مجال تقنية المعلومات",
+      ],
+      syllabus: [
+        {
+          title: "أساسيات العتاد",
+          points: [
+            "المعالج (CPU)، الذاكرة (RAM)، التخزين",
+            "اللوحات الأم، مزوّدات الطاقة (PSU)، منافذ الإدخال/الإخراج (I/O)",
+          ],
+        },
+        { title: "أنظمة التشغيل", points: ["أساسيات Windows وmacOS وLinux", "التثبيتات وتصوير الأنظمة (Imaging)"] },
+        {
+          title: "استكشاف الأخطاء وإصلاحها",
+          points: ["مشاكل التشغيل", "مشاكل الأجهزة الملحقة بالكمبيوتر", "التوثيق وتذاكر الدعم"],
+        },
+      ],
+      registrationMessage: "أنا مهتم بدورة CompTIA A+",
+    },
   },
   {
     slug: "comptia-security-plus",
     title: "CompTIA Security+",
     icon: "ShieldCheck",
-    description:
-      "Core cybersecurity knowledge: risk assessment, incident response, forensics, and more—globally recognized Security+.",
-    duration: "2 Weeks",
-    mode: "In-person",
-    startDate: "New batches every month",
-    registrationLink:
-      "https://wa.me/97317686200?text=I'm%20interested%20in%20the%20CompTIA%20Security%2B%20course.",
     image: { src: "/images/cybersecurity.jpg", aiHint: "cybersecurity network" },
-    outcomes: [
-      "Identify and mitigate threats, attacks, vulnerabilities",
-      "Implement secure network architecture and controls",
-      "Respond to incidents and perform basic forensics",
-    ],
-    prerequisites: ["Basic networking", "Familiarity with OS concepts"],
-    audience: ["IT support upgrading to security", "Network admins", "Students targeting SOC roles"],
-    syllabus: [
-      { title: "Threats & Vulnerabilities", points: ["Malware, phishing, ransomware", "OWASP basics"] },
-      { title: "Secure Architecture", points: ["Zero Trust, segmentation", "Cloud & hybrid controls"] },
-      { title: "IR & Forensics", points: ["Playbooks & triage", "Evidence handling basics"] },
-    ],
+    en: {
+      description:
+        "Threats, secure architecture and incident response.",
+      summary:
+        "Core cybersecurity knowledge: risk assessment, incident response, forensics, and more—globally recognized Security+.",
+      duration: "2 Weeks",
+      mode: "In-person",
+      startDate: "New batches every month",
+      level: "Intermediate",
+      careers: ["SOC Analyst", "Security Specialist", "Network Administrator"],
+      outcomes: [
+        "Identify and mitigate threats, attacks, vulnerabilities",
+        "Implement secure network architecture and controls",
+        "Respond to incidents and perform basic forensics",
+      ],
+      prerequisites: ["Basic networking", "Familiarity with OS concepts"],
+      audience: ["IT support upgrading to security", "Network admins", "Students targeting SOC roles"],
+      syllabus: [
+        { title: "Threats & Vulnerabilities", points: ["Malware, phishing, ransomware", "OWASP basics"] },
+        { title: "Secure Architecture", points: ["Zero Trust, segmentation", "Cloud & hybrid controls"] },
+        { title: "IR & Forensics", points: ["Playbooks & triage", "Evidence handling basics"] },
+      ],
+      registrationMessage: "I'm interested in the CompTIA Security+ course.",
+    },
+    ar: {
+      description: "التهديدات، والبنية الآمنة، والاستجابة للحوادث.",
+      summary: `معرفة أساسية في الأمن السيبراني: تقييم المخاطر، الاستجابة للحوادث، التحقيقات الجنائية والمزيد في دورة ${SEC_PLUS} المعترف بها عالميًا.`,
+      duration: "أسبوعان",
+      mode: "حضوري",
+      startDate: "دفعات جديدة كل شهر",
+      level: "مستوى متوسط",
+      careers: ["محلل مركز عمليات أمنية (SOC)", "أخصائي أمن معلومات", "مسؤول شبكات"],
+      outcomes: [
+        "تحديد التهديدات والهجمات والثغرات والتخفيف منها",
+        "تطبيق بنية شبكية آمنة وضوابط الحماية",
+        "الاستجابة للحوادث وإجراء التحقيقات الجنائية الأساسية",
+      ],
+      prerequisites: ["معرفة في أساسيات مجال الشبكات", "إلمام بمفاهيم أنظمة التشغيل"],
+      audience: [
+        "دعم تقني ينتقل للأمن",
+        "مسؤولو الشبكات",
+        "طلاب يستهدفون أدوار مراكز العمليات الأمنية (SOC)",
+      ],
+      syllabus: [
+        { title: "التهديدات والثغرات", points: ["برمجيات خبيثة، تصيّد، فدية", "أساسيات OWASP"] },
+        { title: "الهندسة الآمنة", points: ["الثقة الصفرية، التقسيم الشبكي", "ضوابط السحابة والهجين"] },
+        {
+          title: "الاستجابة للحوادث والتحقيقات الجنائية",
+          points: ["كتيبات الاستجابة والفرز الأولي", "أساسيات التعامل مع الأدلة"],
+        },
+      ],
+      registrationMessage: "أنا مهتم بدورة CompTIA Security+",
+    },
   },
 ];
 
-export const COURSES_BY_SLUG: Record<string, Course> = Object.fromEntries(
-  COURSES.map((c) => [c.slug, c])
-) as Record<string, Course>;
+export function getCourse(slug: CourseSlug): Course {
+  const course = COURSES.find((c) => c.slug === slug);
+  if (!course) throw new Error(`Unknown course: ${slug}`);
+  return course;
+}
