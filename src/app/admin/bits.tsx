@@ -48,12 +48,23 @@ export function Avatar({ name, status, className }: { name: string; status: Stat
   );
 }
 
-export function ContactLinks({ item, t, wide = false }: { item: Registration; t: AdminCopy; wide?: boolean }) {
+export function ContactLinks({
+  item,
+  t,
+  wide = false,
+  greeting,
+}: {
+  item: Pick<Registration, "fullName" | "phone">;
+  t: AdminCopy;
+  wide?: boolean;
+  /** First WhatsApp line; by default it is about the registration. */
+  greeting?: string;
+}) {
   const shape = wide ? "flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold" : "grid h-10 w-10 place-items-center rounded-full";
   return (
     <>
       <a
-        href={`https://wa.me/${whatsappNumber(item.phone)}?text=${encodeURIComponent(t.waGreeting(item.fullName))}`}
+        href={`https://wa.me/${whatsappNumber(item.phone)}?text=${encodeURIComponent(greeting ?? t.waGreeting(item.fullName))}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${t.whatsapp} ${item.fullName}`}

@@ -23,6 +23,7 @@ import {
   KanbanSquare,
   Loader2,
   LogOut,
+  Mail,
   MessageSquareText,
   Search,
   Sparkles,
@@ -34,6 +35,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { auth, db } from "@/lib/firebase";
 import {
   latinDigits,
+  normalizePhone,
   REGISTRATIONS,
   STATUSES,
   STATUS_COLORS,
@@ -43,16 +45,18 @@ import {
   type Registration,
   type Status,
 } from "@/lib/registrations";
+import { MESSAGES } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { Avatar, ContactLinks, CONTROL, formatDate, formatPhone, relativeDay } from "./bits";
 import { ADMIN_COPY, type AdminCopy } from "./copy";
 import { Details } from "./details";
 import { LoginForm } from "./login";
+import { MessagesList, useMessages } from "./messages";
 import { SectionTables, SectionTitle, type Section } from "./table";
 
 type Sort = keyof AdminCopy["sort"];
 // Older students are kept on their own tab, away from the day-to-day list
-type Tab = "current" | "older";
+type Tab = "current" | "older" | "messages";
 
 const Logo = ({ className }: { className?: string }) => (
   <Image src="/images/logo-mark.png" alt="" width={72} height={72} draggable={false} className={className} />
@@ -116,6 +120,10 @@ export function Dashboard() {
   const addNote = (id: string, text: string) =>
     save(updateDoc(ref(id), { notes: arrayUnion({ text, by: user?.email ?? "", at: Date.now() }) }));
   const remove = (id: string) => save(deleteDoc(ref(id)));
+
+  const inbox = useMessages(!!user && !joining);
+  const setRead = (id: string, read: boolean) => save(updateDoc(doc(db(), MESSAGES, id), { read }));
+  const removeMessage = (id: string) => save(deleteDoc(doc(db(), MESSAGES, id)));
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<Sort>("newest");
@@ -189,11 +197,19 @@ export function Dashboard() {
   const tabs = [
     { key: "current" as const, label: t.current, icon: Users, count: current?.length },
     { key: "older" as const, label: t.older, icon: Archive, count: items && items.length - current!.length },
+    { key: "messages" as const, label: t.messages, icon: Mail, count: inbox.items?.length },
   ];
+  const unread = inbox.items?.filter((m) => !m.read).length ?? 0;
+  const term = latinDigits(search.trim().toLowerCase());
+  const shownMessages =
+    inbox.items?.filter(
+      (m) => !term || m.fullName.toLowerCase().includes(term) || normalizePhone(m.phone).includes(term.replace(/\s/g, ""))
+    ) ?? null;
+  const inMessages = tab === "messages";
   // What this tab lists, and how many search results are waiting on the other one
   const inTab = shown.filter((r) => isOlder(r) === (tab === "older"));
-  const elsewhere = shown.length - inTab.length;
-  const otherTab = tabs.find((x) => x.key !== tab)!;
+  const elsewhere = inMessages ? 0 : shown.length - inTab.length;
+  const otherTab = tabs[tab === "current" ? 1 : 0];
 
   const statusSelect = (r: Registration, className?: string) => (
     <select
@@ -329,7 +345,7 @@ export function Dashboard() {
           </div>
         </header>
 
-        <nav className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.025] p-1.5 sm:inline-grid">
+        <nav className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.025] p-1.5 sm:inline-grid sm:grid-cols-3">
           {tabs.map(({ key, label, icon: Icon, count }) => (
             <button
               key={key}
@@ -338,19 +354,25 @@ export function Dashboard() {
               aria-current={tab === key ? "page" : undefined}
               className={cn(
                 "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm transition-colors sm:px-5",
+                key === "messages" && "max-sm:col-span-2",
                 tab === key ? "bg-white/[0.12] font-semibold text-white" : "text-white/55 hover:text-white"
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-4 w-4 shrink-0 max-sm:hidden" />
               <span className="truncate">{label}</span>
-              <span className="rounded-full bg-white/10 px-2 text-xs tabular-nums">{count ?? "…"}</span>
+              {/* new messages stand out in orange; otherwise the total */}
+              {key === "messages" && unread > 0 ? (
+                <span className="rounded-full bg-primary px-2 text-xs font-bold tabular-nums text-[#170b02]">{unread}</span>
+              ) : (
+                <span className="rounded-full bg-white/10 px-2 text-xs tabular-nums">{count ?? "…"}</span>
+              )}
             </button>
           ))}
         </nav>
 
         {tab === "older" && <p className="mt-3 text-sm text-muted-foreground">{t.olderHint}</p>}
 
-        <dl className={cn("mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4", tab === "older" && "hidden")}>
+        <dl className={cn("mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4", tab !== "current" && "hidden")}>
           {stats.map(({ label, value, icon: Icon, color }, i) => (
             <div
               key={label}
@@ -380,14 +402,14 @@ export function Dashboard() {
               className={cn(CONTROL, "w-full ps-9")}
             />
           </label>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className={cn(CONTROL, "flex-1 sm:flex-none")}>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className={cn(CONTROL, "flex-1 sm:flex-none", inMessages && "hidden")}>
             {(Object.keys(t.sort) as Sort[]).map((s) => (
               <option key={s} value={s}>
                 {t.sort[s]}
               </option>
             ))}
           </select>
-          <div className="flex h-11 rounded-xl border border-white/10 p-1">
+          <div className={cn("flex h-11 rounded-xl border border-white/10 p-1", inMessages && "hidden")}>
             {(["table", "board"] as const).map((v) => {
               const Icon = v === "board" ? KanbanSquare : Table2;
               return (
@@ -411,7 +433,7 @@ export function Dashboard() {
             type="button"
             onClick={exportCsv}
             disabled={!inTab.length}
-            className={cn(CONTROL, "inline-flex flex-1 items-center justify-center gap-2 disabled:opacity-40 sm:flex-none")}
+            className={cn(CONTROL, "inline-flex flex-1 items-center justify-center gap-2 disabled:opacity-40 sm:flex-none", inMessages && "hidden")}
           >
             <Download className="h-4 w-4" />
             {t.export}
@@ -435,7 +457,17 @@ export function Dashboard() {
           </p>
         )}
 
-        {items === null ? (
+        {inMessages ? (
+          <MessagesList
+            items={shownMessages}
+            failed={inbox.failed}
+            searching={!!search.trim()}
+            t={t}
+            lang={lang}
+            onRead={setRead}
+            onDelete={removeMessage}
+          />
+        ) : items === null ? (
           error !== "load" && <Loader2 className="mx-auto mt-16 h-8 w-8 animate-spin text-primary" />
         ) : view === "board" ? (
           <>

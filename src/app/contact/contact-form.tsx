@@ -3,9 +3,12 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { contactFormSchemaEn, contactFormSchemaAr, type ContactFormData } from "./schema";
 import { handleFormSubmission } from "./actions";
 import { useLanguage } from "@/components/lang-context";
+import { db } from "@/lib/firebase";
+import { MESSAGE_LIMITS, MESSAGES } from "@/lib/messages";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +26,12 @@ import { cn } from "@/lib/utils";
 const FIELD =
   "rounded-xl border-white/10 bg-white/[0.04] px-4 transition-colors placeholder:text-white/30 hover:border-white/20 focus-visible:border-primary/60 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0";
 const INPUT = `h-12 ${FIELD}`;
+
+/** While the phone is still just the prefix, typing must continue after it, wherever the tap landed. */
+function afterPrefix(e: React.SyntheticEvent<HTMLInputElement>) {
+  const input = e.currentTarget;
+  if (input.value === "+973") requestAnimationFrame(() => input.setSelectionRange(4, 4));
+}
 const SELECT =
   "h-12 rounded-xl border-white/10 bg-white/[0.04] px-4 transition-colors hover:border-white/20 focus:border-primary/60 focus:ring-1 focus:ring-primary/40 focus:ring-offset-0";
 
@@ -37,7 +46,6 @@ export function ContactForm() {
         desc: "سنعاود التواصل معك في أقرب وقت ممكن.",
         fullName: "الاسم الكامل",
         phone: "رقم الهاتف",
-        nationality: "الجنسية",
         major: "التخصص",
         course: "الدورة المهتم بها",
         coursePlaceholder: "اختر دورة",
@@ -48,7 +56,7 @@ export function ContactForm() {
         successDesc: "تم استلام رسالتك بنجاح.",
         error: "خطأ",
         errorDesc: "حدث خطأ غير متوقع.",
-        examples: { name: "أحمد", nat: "مثال: بحريني", maj: "مثال: علوم الحاسوب" },
+        examples: { name: "أحمد", maj: "مثال: علوم الحاسوب" },
         courses: [
           { value: "CompTIA Security+", label: "CompTIA Security+" },
           { value: "CompTIA A+", label: "CompTIA A+" },
@@ -60,7 +68,6 @@ export function ContactForm() {
         desc: "We'll get back to you as soon as possible.",
         fullName: "Full Name",
         phone: "Phone Number",
-        nationality: "Nationality",
         major: "Major",
         course: "Course of Interest",
         coursePlaceholder: "Select a course",
@@ -71,7 +78,7 @@ export function ContactForm() {
         successDesc: "Your message has been received.",
         error: "Error",
         errorDesc: "An unexpected error occurred.",
-        examples: { name: "Ahmed", nat: "e.g. Bahraini", maj: "e.g. Computer Science" },
+        examples: { name: "Ahmed", maj: "e.g. Computer Science" },
         courses: [
           { value: "CompTIA Security+", label: "CompTIA Security+" },
           { value: "CompTIA A+", label: "CompTIA A+" },
@@ -84,21 +91,34 @@ export function ContactForm() {
     defaultValues: {
       fullName: "",
       phone: "+973",
-      nationality: "",
       major: "",
       courseOfInterest: "CompTIA Security+",
       message: "",
     },
   });
 
+  // Saved for the staff dashboard; gives up after a while so the button never spins forever
+  async function save({ courseOfInterest, ...data }: ContactFormData) {
+    const write = addDoc(collection(db(), MESSAGES), {
+      ...data,
+      course: courseOfInterest,
+      lang: isArabic ? "ar" : "en",
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+    await Promise.race([write, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 15000))]);
+  }
+
   async function onSubmit(data: ContactFormData) {
     startTransition(async () => {
-      const result = await handleFormSubmission(data);
-      if (result.success) {
-        toast({ title: t.success, description: result.message || t.successDesc });
+      // Two routes to the staff: the dashboard and the centre's email. One arriving is enough.
+      const [saved, mailed] = await Promise.allSettled([save(data), handleFormSubmission(data)]);
+      if (saved.status === "rejected") console.error("Saving the message failed", saved.reason);
+      if (saved.status === "fulfilled" || (mailed.status === "fulfilled" && mailed.value.success)) {
+        toast({ title: t.success, description: t.successDesc });
         form.reset();
       } else {
-        toast({ title: t.error, description: result.message || t.errorDesc, variant: "destructive" });
+        toast({ title: t.error, description: t.errorDesc, variant: "destructive" });
       }
     });
   }
@@ -125,7 +145,7 @@ export function ContactForm() {
                   <FormItem>
                     <FormLabel>{t.fullName}</FormLabel>
                     <FormControl>
-                      <Input className={INPUT} autoComplete="name" placeholder={t.examples.name} {...field} />
+                      <Input className={INPUT} autoComplete="name" maxLength={MESSAGE_LIMITS.name} placeholder={t.examples.name} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -145,7 +165,10 @@ export function ContactForm() {
                         dir="ltr"
                         className={cn(INPUT, isArabic && "text-right")}
                         placeholder="+973"
+                        maxLength={MESSAGE_LIMITS.phone}
                         {...field}
+                        onFocus={afterPrefix}
+                        onClick={afterPrefix}
                       />
                     </FormControl>
                     <FormMessage />
@@ -157,12 +180,12 @@ export function ContactForm() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="nationality"
+                name="major"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t.nationality}</FormLabel>
+                    <FormLabel>{t.major}</FormLabel>
                     <FormControl>
-                      <Input className={INPUT} placeholder={t.examples.nat} {...field} />
+                      <Input className={INPUT} maxLength={MESSAGE_LIMITS.major} placeholder={t.examples.maj} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -170,13 +193,24 @@ export function ContactForm() {
               />
               <FormField
                 control={form.control}
-                name="major"
+                name="courseOfInterest"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t.major}</FormLabel>
-                    <FormControl>
-                      <Input className={INPUT} placeholder={t.examples.maj} {...field} />
-                    </FormControl>
+                    <FormLabel>{t.course}</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger className={SELECT}>
+                          <SelectValue placeholder={t.coursePlaceholder} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {t.courses.map((c) => (
+                          <SelectItem key={c.value} value={c.value}>
+                            <bdi>{c.label}</bdi>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -185,37 +219,12 @@ export function ContactForm() {
 
             <FormField
               control={form.control}
-              name="courseOfInterest"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t.course}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger className={SELECT}>
-                        <SelectValue placeholder={t.coursePlaceholder} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {t.courses.map((c) => (
-                        <SelectItem key={c.value} value={c.value}>
-                          <bdi>{c.label}</bdi>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="message"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t.message}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder={t.messagePlaceholder} className={`h-36 resize-none py-3 ${FIELD}`} {...field} />
+                    <Textarea maxLength={MESSAGE_LIMITS.message} placeholder={t.messagePlaceholder} className={`h-36 resize-none py-3 ${FIELD}`} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

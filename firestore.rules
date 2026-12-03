@@ -48,6 +48,30 @@ service cloud.firestore {
       allow update: if isAdmin() && validUpdate();
     }
 
+    // A message from the "Send a message" form: anyone may send one, only staff can read it
+    function validMessage() {
+      let d = request.resource.data;
+      let fields = ['fullName', 'phone', 'major', 'course', 'message', 'lang', 'read', 'createdAt'];
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && text(d.fullName, 2, 80)
+        && text(d.phone, 5, 30)
+        && text(d.major, 2, 60)
+        && text(d.course, 0, 60)
+        && text(d.message, 10, 2000)
+        && d.lang in ['ar', 'en']
+        && d.read == false
+        && d.createdAt == request.time;
+    }
+
+    match /messages/{id} {
+      allow create: if validMessage();
+      allow read, delete: if isAdmin();
+      // staff can only mark it as read or unread
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+    }
+
     // Joining the staff: a signed-in account may add itself only with the right security code
     match /admins/{uid} {
       allow create: if request.auth != null
