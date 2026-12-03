@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { forgetBox, pointerIn } from "@/lib/pointer";
 
 /** Pulls its child gently toward the mouse pointer (desktop only). */
 export function Magnetic({
@@ -24,11 +25,12 @@ export function Magnetic({
     <motion.div
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        x.set((e.clientX - (r.left + r.width / 2)) * strength);
-        y.set((e.clientY - (r.top + r.height / 2)) * strength);
+        const p = pointerIn(e);
+        x.set((p.x - p.w / 2) * strength);
+        y.set((p.y - p.h / 2) * strength);
       }}
-      onPointerLeave={() => {
+      onPointerLeave={(e) => {
+        forgetBox(e);
         x.set(0);
         y.set(0);
       }}

@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import {
   motion,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
   type MotionValue,
@@ -20,6 +19,8 @@ import { NetworkCanvas } from "@/components/fx/network-canvas";
 import { RotatingWords } from "@/components/fx/rotating-words";
 import { enterDelay } from "@/components/fx/section-heading";
 import { WA_MESSAGES, whatsappLink } from "@/lib/site";
+import { useScrollRange } from "@/hooks/use-scroll-range";
+import { forgetBox, pointerIn } from "@/lib/pointer";
 import { cn } from "@/lib/utils";
 import { HOME_COPY, type HomeCopy } from "./copy";
 
@@ -27,6 +28,7 @@ export function Hero() {
   const { lang } = useLanguage();
   const t = HOME_COPY[lang].hero;
   const ref = useRef<HTMLElement>(null);
+  const spotRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
 
   // Pointer position over the hero, from -0.5 to 0.5 — drives the parallax
@@ -36,7 +38,8 @@ export function Hero() {
   const sy = useSpring(py, { stiffness: 60, damping: 18, mass: 0.6 });
 
   // As the hero scrolls away, the copy drifts up and fades, the visual sinks slightly
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  // (same as offset ["start start", "end start"])
+  const scrollYProgress = useScrollRange(ref, ({ top, height }) => [top, top + height]);
   const contentY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const visualY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90]);
@@ -46,20 +49,23 @@ export function Hero() {
     <section
       ref={ref}
       onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--hx", `${e.clientX - r.left}px`);
-        e.currentTarget.style.setProperty("--hy", `${e.clientY - r.top}px`);
+        const p = pointerIn(e);
+        // Written on the glow layer itself, so only that layer is restyled, not the whole hero
+        spotRef.current?.style.setProperty("--hx", `${p.x}px`);
+        spotRef.current?.style.setProperty("--hy", `${p.y}px`);
         if (reduce || e.pointerType !== "mouse") return;
-        px.set((e.clientX - r.left) / r.width - 0.5);
-        py.set((e.clientY - r.top) / r.height - 0.5);
+        px.set(p.x / p.w - 0.5);
+        py.set(p.y / p.h - 0.5);
       }}
-      onPointerLeave={() => {
+      onPointerLeave={(e) => {
+        forgetBox(e);
         px.set(0);
         py.set(0);
       }}
+      onPointerCancel={forgetBox}
       className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-24 md:pb-24 md:pt-32"
     >
-      <Backdrop />
+      <Backdrop spotRef={spotRef} />
 
       <div className="container">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
@@ -82,13 +88,13 @@ export function Hero() {
               style={enterDelay(120)}
             >
               <span className="sr-only">{`${t.lead} ${t.rotating[0]} ${t.tail}`}</span>
-              <span aria-hidden className="block pb-[0.06em] text-gradient-silver">
+              <span aria-hidden className="block text-gradient-silver">
                 {t.lead}
               </span>
               <span aria-hidden className="block">
                 <RotatingWords words={t.rotating} />
               </span>
-              <span aria-hidden className="block pb-[0.06em] text-gradient-silver">
+              <span aria-hidden className="block text-gradient-silver">
                 {t.tail}
               </span>
             </h1>
@@ -150,17 +156,19 @@ export function Hero() {
   );
 }
 
-function Backdrop() {
+function Backdrop({ spotRef }: { spotRef: RefObject<HTMLDivElement> }) {
   return (
     <div aria-hidden className="absolute inset-0 -z-10">
       <Aurora />
       <div className="absolute inset-0 bg-grid mask-radial" />
-      {/* Receding grid floor */}
+      {/* Receding grid floor: the inner layer slides one tile and loops, on the GPU */}
       <div className="absolute inset-x-0 bottom-0 h-[42%] overflow-hidden [perspective:520px]">
-        <div className="absolute inset-x-[-60%] bottom-[-5%] top-0 origin-bottom bg-grid-strong mask-fade-top animate-grid-move [transform:rotateX(62deg)]" />
+        <div className="absolute inset-x-[-60%] bottom-[-5%] top-0 origin-bottom overflow-hidden mask-fade-top [transform:rotateX(62deg)]">
+          <div className="absolute inset-x-0 -top-14 bottom-0 bg-grid-strong animate-grid-move" />
+        </div>
       </div>
       <NetworkCanvas className="opacity-90" />
-      <div className="hero-spot absolute inset-0" />
+      <div ref={spotRef} className="hero-spot absolute inset-0" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
     </div>
   );
@@ -180,7 +188,7 @@ function MobileEmblem() {
       />
       <Ring className="inset-[14%] border-dashed border-primary/35 animate-spin-reverse" dots={[{ at: "left", tone: "white" }]} />
       <div className="glass absolute inset-[27%] grid place-items-center rounded-full shadow-[0_0_50px_-8px_rgba(245,130,31,0.6)]">
-        <Image src="/images/logo-mark.png" alt="" width={96} height={96} priority className="h-[80%] w-[80%]" />
+        <Image src="/images/logo-mark.png" alt="" width={96} height={96} priority draggable={false} className="h-[80%] w-[80%]" />
       </div>
     </div>
   );
@@ -257,6 +265,7 @@ function OrbitVisual({
               width={220}
               height={220}
               priority
+              draggable={false}
               className="h-[80%] w-[80%] drop-shadow-[0_12px_30px_rgba(245,130,31,0.35)]"
             />
           </div>

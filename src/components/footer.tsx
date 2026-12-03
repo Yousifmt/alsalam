@@ -65,7 +65,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-3" dir="ltr">
-              <Image src="/images/logo-mark.png" alt="Al-Salam Training Centre Logo" width={52} height={52} />
+              <Image src="/images/logo-mark.png" alt="Al-Salam Training Centre Logo" width={52} height={52} draggable={false} />
               <span lang="en" className="leading-tight">
                 <span className="block font-display text-lg font-semibold text-white">Al-Salam</span>
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">Training Centre</span>

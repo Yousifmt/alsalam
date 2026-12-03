@@ -1,14 +1,16 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useTransform, type MotionValue } from "framer-motion";
+import { useScrollRange } from "@/hooks/use-scroll-range";
 import { cn } from "@/lib/utils";
 
 /** A paragraph whose words light up one by one as you scroll through it. */
 export function ScrollRevealText({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   // Fully lit by the time the paragraph's top reaches mid-screen: a short scroll, not a long one
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "start 0.5"] });
+  // (same as offset ["start 0.9", "start 0.5"])
+  const scrollYProgress = useScrollRange(ref, ({ top, vh }) => [top - 0.9 * vh, top - 0.5 * vh]);
   const words = text.split(" ");
 
   return (

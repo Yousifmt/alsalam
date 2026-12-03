@@ -1,0 +1,66 @@
+// Al-Salam registrations: security rules.
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+//
+// - Anyone can SEND a registration (no login), but can never read, change or delete one.
+// - Only staff can read and manage them. A staff account is created on /admin with the security
+//   code. The code is NOT in this file: set it in Firestore as  settings (collection) → staff
+//   (document) → code (string field). Nobody can read it from the website.
+// - To remove a staff member, delete their document in "admins" and change the code.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    // A new registration must have exactly these fields, and always starts as "new"
+    function validNew() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['fullName', 'phone', 'major', 'message', 'lang', 'status', 'createdAt'])
+        && d.keys().hasAll(['fullName', 'phone', 'major', 'message', 'lang', 'status', 'createdAt'])
+        && text(d.fullName, 2, 80)
+        && text(d.phone, 8, 20) && d.phone.matches('^[+]?[0-9]+$')
+        && text(d.major, 2, 60)
+        && text(d.message, 0, 1000)
+        && d.lang in ['ar', 'en']
+        && d.status == 'new'
+        && d.createdAt == request.time;
+    }
+
+    // Staff can change only the status and the notes; what the student wrote stays as sent
+    function validUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['status', 'notes'])
+        && d.status in ['new', 'contacted', 'interested', 'enrolled', 'closed']
+        && (!('notes' in d) || (d.notes is list && d.notes.size() <= 200));
+    }
+
+    match /registrations/{id} {
+      allow create: if validNew();
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && validUpdate();
+    }
+
+    // Joining the staff: a signed-in account may add itself only with the right security code
+    match /admins/{uid} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'code', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.code == get(/databases/$(database)/documents/settings/staff).data.code
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Everything else (including the security code) is reachable only from the Firebase console
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

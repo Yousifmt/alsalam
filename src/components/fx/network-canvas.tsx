@@ -28,6 +28,9 @@ export function NetworkCanvas({ className }: { className?: string }) {
     let particles: Particle[] = [];
     let width = 0;
     let height = 0;
+    // Canvas position in page coordinates, refreshed on resize: pointer moves never read layout
+    let pageLeft = 0;
+    let pageTop = 0;
     let linkDist = 140;
     let raf = 0;
     let running = false;
@@ -49,6 +52,8 @@ export function NetworkCanvas({ className }: { className?: string }) {
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
+      pageLeft = rect.left + window.scrollX;
+      pageTop = rect.top + window.scrollY;
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -61,6 +66,27 @@ export function NetworkCanvas({ className }: { className?: string }) {
         if (p.y > height) p.y = Math.random() * height;
       }
     };
+
+    // Lines are grouped into a few opacity steps and stroked once per step,
+    // instead of one stroke call (and one new colour string) per line.
+    const STEPS = 12;
+    const links: number[][] = Array.from({ length: STEPS }, () => []);
+    const threads: number[][] = Array.from({ length: STEPS }, () => []);
+    const strokeBuckets = (buckets: number[][], rgb: string, maxAlpha: number) => {
+      for (let s = 0; s < STEPS; s++) {
+        const seg = buckets[s];
+        if (!seg.length) continue;
+        ctx.strokeStyle = `rgba(${rgb},${(((s + 0.5) / STEPS) * maxAlpha).toFixed(3)})`;
+        ctx.beginPath();
+        for (let k = 0; k < seg.length; k += 4) {
+          ctx.moveTo(seg[k], seg[k + 1]);
+          ctx.lineTo(seg[k + 2], seg[k + 3]);
+        }
+        ctx.stroke();
+        seg.length = 0;
+      }
+    };
+    const step = (strength: number) => Math.min(STEPS - 1, Math.floor(strength * STEPS));
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
@@ -102,12 +128,7 @@ export function NetworkCanvas({ className }: { className?: string }) {
           const dy = a.y - b.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < linkSq) {
-            const o = (1 - Math.sqrt(d2) / linkDist) * 0.32;
-            ctx.strokeStyle = `rgba(129,140,248,${o.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+            links[step(1 - Math.sqrt(d2) / linkDist)].push(a.x, a.y, b.x, b.y);
           }
         }
         if (pointer.active) {
@@ -115,15 +136,12 @@ export function NetworkCanvas({ className }: { className?: string }) {
           const dy = a.y - pointer.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < pointerSq) {
-            const o = (1 - Math.sqrt(d2) / POINTER_RADIUS) * 0.7;
-            ctx.strokeStyle = `rgba(245,130,31,${o.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(pointer.x, pointer.y);
-            ctx.stroke();
+            threads[step(1 - Math.sqrt(d2) / POINTER_RADIUS)].push(a.x, a.y, pointer.x, pointer.y);
           }
         }
       }
+      strokeBuckets(links, "129,140,248", 0.32);
+      strokeBuckets(threads, "245,130,31", 0.7);
 
       for (const p of particles) {
         const tone = TONES[p.tone];
@@ -156,12 +174,11 @@ export function NetworkCanvas({ className }: { className?: string }) {
     const sync = () => (onScreen && !document.hidden ? start() : stop());
 
     const onPointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const x = e.pageX - pageLeft;
+      const y = e.pageY - pageTop;
       pointer.x = x;
       pointer.y = y;
-      pointer.active = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      pointer.active = x >= 0 && y >= 0 && x <= width && y <= height;
     };
     const onPointerEnd = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") pointer.active = false;

@@ -82,7 +82,7 @@ export function WhyUs() {
             {/* Certifications — wide card with a live "terminal" */}
             <div className={cn(SLIDE, "md:col-span-2 lg:col-span-4")}>
               <SpotlightCard className="h-full p-6 md:p-9">
-                <div className="grid h-full items-center gap-7 md:grid-cols-[1fr_1.15fr]">
+                <div className="grid h-full items-center gap-6 md:grid-cols-[1fr_1.15fr] md:gap-7">
                   <div>
                     <IconBadge icon={Award} />
                     <CardText {...t.certs} />
@@ -97,14 +97,17 @@ export function WhyUs() {
               <SpotlightCard className="flex h-full flex-col p-6 md:p-7">
                 <IconBadge icon={Users} />
                 <CardText {...t.trainers} />
-                <ul className="mt-auto flex flex-wrap gap-2 pt-6">
-                  {t.trainers.tags.map((tag) => (
-                    <li key={tag} className="chip">
-                      <Check className="h-3.5 w-3.5 text-primary" />
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
+                {/* Phones: a checklist panel that fills the card, like the other cards' visuals. md+: a row of chips. */}
+                <div className="flex flex-1 flex-col pt-6 md:mt-auto md:flex-none">
+                  <ul className="flex flex-1 flex-col justify-center gap-2.5 rounded-2xl bg-[#04050f]/60 p-4 ring-1 ring-inset ring-white/[0.06] md:flex-none md:flex-row md:flex-wrap md:justify-start md:gap-2 md:rounded-none md:bg-transparent md:p-0 md:ring-0">
+                    {t.trainers.tags.map((tag) => (
+                      <li key={tag} className="chip max-md:py-2.5 max-md:text-sm">
+                        <Check className="h-3.5 w-3.5 text-primary" />
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </SpotlightCard>
             </div>
 
@@ -113,7 +116,7 @@ export function WhyUs() {
               <SpotlightCard className="flex h-full flex-col p-6 md:p-7">
                 <IconBadge icon={MapPin} />
                 <CardText {...t.inPerson} />
-                <div className="mt-auto pt-6 md:pt-8">
+                <div className="flex flex-1 flex-col pt-6 md:mt-auto md:flex-none md:pt-8">
                 <Radar label={t.inPerson.pin} />
               </div>
               </SpotlightCard>
@@ -124,7 +127,7 @@ export function WhyUs() {
               <SpotlightCard className="flex h-full flex-col p-6 md:p-7">
                 <IconBadge icon={CalendarDays} />
                 <CardText {...t.monthly} />
-                <div className="mt-auto pt-6 md:pt-8">
+                <div className="flex flex-1 flex-col pt-6 md:mt-auto md:flex-none md:pt-8">
                 <MonthGrid months={t.monthly.months} nowLabel={t.monthly.now} />
               </div>
               </SpotlightCard>
@@ -135,7 +138,7 @@ export function WhyUs() {
               <SpotlightCard className="flex h-full flex-col p-6 md:p-7">
                 <IconBadge icon={TrendingUp} />
                 <CardText {...t.career} />
-                <div className="mt-auto pt-6 md:pt-8">
+                <div className="flex flex-1 flex-col pt-6 md:mt-auto md:flex-none md:pt-8">
                 <GrowthChart />
               </div>
               </SpotlightCard>
@@ -165,11 +168,12 @@ export function WhyUs() {
   );
 }
 
+// `desk` lines only show from md up, so the phone card stays compact
 const TERMINAL_LINES = [
   { text: "$ enroll --track security+", tone: "text-white/90" },
   { text: "✓ Threats & vulnerabilities", tone: "text-emerald-300/90" },
-  { text: "✓ Secure architecture", tone: "text-emerald-300/90" },
-  { text: "✓ Incident response & forensics", tone: "text-emerald-300/90" },
+  { text: "✓ Secure architecture", tone: "text-emerald-300/90", desk: true },
+  { text: "✓ Incident response & forensics", tone: "text-emerald-300/90", desk: true },
   { text: "➜ Certification-ready", tone: "font-semibold text-primary" },
 ];
 
@@ -192,13 +196,14 @@ function Terminal() {
           training — al-salam
         </span>
       </div>
-      <div className="space-y-1.5 p-5">
+      <div className="space-y-1.5 p-4 md:p-5">
         {TERMINAL_LINES.map((line, i) => (
           <div
             key={line.text}
             className={cn(
               "transition-all duration-500",
               line.tone,
+              line.desk && "max-md:hidden",
               inView ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
             )}
             style={{ transitionDelay: `${250 + i * 420}ms` }}
@@ -214,7 +219,7 @@ function Terminal() {
 
 function Radar({ label }: { label: string }) {
   return (
-    <div className="relative grid h-32 place-items-center md:h-36 overflow-hidden rounded-2xl bg-[#04050f]/60 ring-1 ring-inset ring-white/[0.06]">
+    <div className="relative grid min-h-32 flex-1 place-items-center overflow-hidden md:h-36 md:flex-none rounded-2xl bg-[#04050f]/60 ring-1 ring-inset ring-white/[0.06]">
       <div aria-hidden className="absolute inset-0 bg-grid opacity-60" />
       {[0, 0.8, 1.6].map((d) => (
         <span
@@ -246,12 +251,12 @@ function MonthGrid({
   useEffect(() => setCurrent(new Date().getMonth()), []);
 
   return (
-    <div aria-hidden className="grid grid-cols-4 gap-2">
+    <div aria-hidden className="grid flex-1 grid-cols-4 grid-rows-3 gap-2 md:flex-none">
       {months.map((m, i) =>
         current === i ? (
           <div
             key={m}
-            className="relative rounded-lg bg-primary/20 py-2 text-center text-[11px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(245,130,31,0.7),0_0_22px_-4px_rgba(245,130,31,0.7)]"
+            className="relative grid place-items-center rounded-lg bg-primary/20 py-2 text-center text-[11px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(245,130,31,0.7),0_0_22px_-4px_rgba(245,130,31,0.7)]"
           >
             {m}
             <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-primary px-1.5 text-[9px] font-bold leading-4 text-[#170b02]">
@@ -261,7 +266,7 @@ function MonthGrid({
         ) : (
           <div
             key={m}
-            className="month-cell rounded-lg py-2 text-center text-[11px] font-medium"
+            className="month-cell grid place-items-center rounded-lg py-2 text-center text-[11px] font-medium"
             style={{ "--i": i } as CSSProperties}
           >
             {m}
@@ -280,7 +285,7 @@ function GrowthChart() {
     <div
       aria-hidden
       dir="ltr"
-      className="relative h-28 overflow-hidden rounded-2xl md:h-32 bg-[#04050f]/60 ring-1 ring-inset ring-white/[0.06]"
+      className="relative min-h-28 flex-1 overflow-hidden rounded-2xl md:h-32 md:flex-none bg-[#04050f]/60 ring-1 ring-inset ring-white/[0.06]"
     >
       <div className="absolute inset-0 bg-grid opacity-50" />
       <svg

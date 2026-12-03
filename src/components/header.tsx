@@ -1,7 +1,7 @@
 // src/components/header.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -28,11 +28,15 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
 
+  // "Scrolled" = a 24px marker at the very top of the page has left the screen.
+  // An observer instead of a scroll listener: no work on every scroll frame.
+  const topMarker = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const el = topMarker.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   // Close the mobile menu on navigation
@@ -57,6 +61,7 @@ export default function Header() {
 
   return (
     <>
+      <div ref={topMarker} aria-hidden className="pointer-events-none absolute left-0 top-0 h-6 w-px" />
       {/* The bar stays LTR (logo on the left) in both languages */}
       <header dir="ltr" className="fixed inset-x-0 top-0 z-50">
         <div className={cn("container transition-[padding] duration-500", scrolled ? "pt-2 md:pt-3" : "pt-3 md:pt-5")}>
@@ -76,6 +81,7 @@ export default function Header() {
                   width={44}
                   height={44}
                   priority
+                  draggable={false}
                   className="relative h-full w-full transition-transform duration-700 ease-out group-hover:rotate-[360deg]"
                 />
               </span>

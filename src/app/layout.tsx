@@ -6,7 +6,9 @@ import Footer from "@/components/footer";
 import { Toaster } from "@/components/ui/toaster";
 import { LanguageProvider } from "@/components/lang-context";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
+import { PauseOffscreen } from "@/components/fx/pause-offscreen";
 import { FloatingWhatsApp } from "@/components/fx/floating-whatsapp";
+import { PublicOnly } from "@/components/public-only";
 import type { Lang } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -44,13 +46,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={cn("dark", sora.variable, manrope.variable, readex.variable)}
       suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col">
+      {/* Extensions such as Grammarly add attributes to <body> before React loads; ignore those */}
+      <body className="min-h-screen flex flex-col" suppressHydrationWarning>
         <LanguageProvider initialLang={lang}>
-          <ScrollProgress />
-          <Header />
+          <PublicOnly>
+            <ScrollProgress />
+            <Header />
+          </PublicOnly>
+          <PauseOffscreen />
           <main className="flex-grow">{children}</main>
-          <Footer />
-          <FloatingWhatsApp />
+          <PublicOnly>
+            <Footer />
+          </PublicOnly>
+          {/* On the registration form the floating button would cover the fields */}
+          <PublicOnly alsoHideOn="/register">
+            <FloatingWhatsApp />
+          </PublicOnly>
           <Toaster />
         </LanguageProvider>
         <div aria-hidden className="grain" />

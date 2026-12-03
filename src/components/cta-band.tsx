@@ -43,12 +43,13 @@ export function CtaBand() {
                 alt=""
                 width={460}
                 height={460}
+                draggable={false}
                 className="absolute -bottom-28 -end-24 w-[300px] opacity-[0.07] animate-spin-slower md:w-[420px]"
               />
             </div>
 
             <Eyebrow live>{t.eyebrow}</Eyebrow>
-            <h2 className="mx-auto mt-6 max-w-3xl text-balance pb-[0.08em] font-display text-3xl font-semibold tracking-tight text-gradient-silver sm:text-5xl md:text-6xl md:leading-[1.05]">
+            <h2 className="mx-auto mt-6 max-w-3xl text-balance font-display text-3xl font-semibold tracking-tight text-gradient-silver sm:text-5xl md:text-6xl md:leading-[1.05]">
               {t.title}
             </h2>
 

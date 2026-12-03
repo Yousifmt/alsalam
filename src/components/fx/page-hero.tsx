@@ -32,7 +32,7 @@ export function PageHero({
           </div>
         )}
         <h1
-          className="hero-in mx-auto mt-6 max-w-4xl text-balance pb-[0.08em] font-display text-4xl font-semibold tracking-tight text-gradient-silver sm:text-5xl md:text-6xl md:leading-[1.05]"
+          className="hero-in mx-auto mt-6 max-w-4xl text-balance font-display text-4xl font-semibold tracking-tight text-gradient-silver sm:text-5xl md:text-6xl md:leading-[1.05]"
           style={enterDelay(100)}
         >
           {title}

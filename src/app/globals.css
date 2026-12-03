@@ -260,8 +260,30 @@
     color: transparent;
   }
 
+  /*
+   * Gradient text is painted only inside its own box, and Arabic dots under letters like ي
+   * hang below it. --text-tail extends the box downward (with a matching negative margin,
+   * so layout doesn't move) and the dots are painted instead of clipped.
+   */
+  .text-gradient-silver,
+  .text-gradient-brand {
+    --text-tail: 0.4em;
+    padding-bottom: var(--text-tail);
+    margin-bottom: calc(var(--text-tail) * -1);
+  }
+
   .text-gradient-silver {
-    background-image: linear-gradient(180deg, #ffffff 15%, rgb(205 212 255 / 0.66) 100%);
+    /* The gradient keeps the text's own height; the extra tail gets the gradient's end colour */
+    background-image:
+      linear-gradient(180deg, #ffffff 15%, rgb(205 212 255 / 0.66) 100%),
+      linear-gradient(rgb(205 212 255 / 0.66), rgb(205 212 255 / 0.66));
+    background-size:
+      100% calc(100% - var(--text-tail)),
+      100% var(--text-tail);
+    background-position:
+      0 0,
+      0 100%;
+    background-repeat: no-repeat;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -311,20 +333,18 @@
   }
 
   /* Scroll-in reveal (see components/reveal.tsx) */
+  /* Opacity and transform only: both run on the GPU, so scrolling stays smooth */
   .reveal {
     opacity: 0;
     transform: translate3d(0, 28px, 0);
-    filter: blur(4px);
     transition:
       opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-      filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
     will-change: opacity, transform;
   }
   .reveal-show {
     opacity: 1;
     transform: none;
-    filter: none;
     will-change: auto;
   }
 
@@ -344,6 +364,37 @@
   }
 }
 
+/* Readex Pro loses the dots under a final Arabic yaa inside single-line fields,
+   so typed text and placeholders there use the device's own font */
+input,
+select {
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+
+/* Gentle one-time entrance (opacity and position only, so it stays smooth on phones) */
+.rise-in {
+  animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+/* Images can't be dragged out of the page (the logo used to come loose as a ghost copy) */
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Sections scrolled out of view pause their looping animations (see components/fx/pause-offscreen.tsx) */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
 /* Film grain over the whole page, for depth */
 .grain {
   pointer-events: none;
@@ -351,6 +402,7 @@
   inset: 0;
   z-index: 100;
   opacity: 0.05;
+  transform: translateZ(0); /* own GPU layer: never repainted while scrolling */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 

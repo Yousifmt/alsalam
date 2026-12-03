@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { motion, useMotionValueEvent, useSpring } from "framer-motion";
+import { useScrollRange } from "@/hooks/use-scroll-range";
 import { Award, CalendarCheck, Compass, MessageCircle, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { Reveal } from "@/components/reveal";
@@ -19,7 +20,8 @@ export function Journey() {
   const ref = useRef<HTMLDivElement>(null);
   const steps = t.steps.length;
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 55%"] });
+  // (same as offset ["start 70%", "end 55%"])
+  const scrollYProgress = useScrollRange(ref, ({ top, height, vh }) => [top - 0.7 * vh, top + height - 0.55 * vh]);
   const fill = useSpring(scrollYProgress, { stiffness: 110, damping: 26, restDelta: 0.001 });
 
   const [lit, setLit] = useState(0);

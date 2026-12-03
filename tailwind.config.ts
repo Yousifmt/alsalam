@@ -120,8 +120,8 @@ export default {
           '50%': { transform: 'translate3d(6%,-10%,0) scale(1.08)' },
         },
         'grid-move': {
-          from: { backgroundPosition: '0 0' },
-          to: { backgroundPosition: '0 56px' },
+          from: { transform: 'translate3d(0,0,0)' },
+          to: { transform: 'translate3d(0,56px,0)' },
         },
         'ping-soft': {
           '0%': { transform: 'scale(1)', opacity: '0.55' },

@@ -39,7 +39,7 @@ export function RotatingWords({
           animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
           exit={{ y: "-0.4em", opacity: 0, filter: "blur(10px)" }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-block whitespace-nowrap pb-[0.12em] text-gradient-brand animate-gradient-x [grid-area:1/1]"
+          className="inline-block whitespace-nowrap text-gradient-brand animate-gradient-x [grid-area:1/1]"
         >
           {word}
         </motion.span>

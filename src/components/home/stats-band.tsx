@@ -40,7 +40,7 @@ export function StatsBand() {
                   )}
                 >
                   <Icon className="h-5 w-5 text-primary/80 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:scale-110" />
-                  <div className="-mb-[0.25em] mt-3 pb-[0.35em] font-display text-4xl font-semibold leading-[1.15] tracking-tight text-gradient-brand md:text-5xl">
+                  <div className="mt-3 font-display text-4xl font-semibold leading-[1.15] tracking-tight text-gradient-brand md:text-5xl">
                     {s.text ?? <Counter to={s.value ?? 0} suffix={s.suffix} />}
                   </div>
                   <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-white/55 md:text-[13px]">

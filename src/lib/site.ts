@@ -6,7 +6,7 @@ export const SITE = {
   phone: "17686200",
   phoneHref: "tel:+97317686200",
   whatsappNumber: "97317686200",
-  email: "Dr.m@alsalamtraining.com",
+  email: "info@alsalamtraining.com",
   instagram: {
     href: "https://www.instagram.com/alsalam.training.bh/",
     handle: "@alsalam.training.bh",
@@ -19,9 +19,9 @@ export const SITE = {
     href: "https://www.tiktok.com/@alsalam.training.bh",
     handle: "@alsalam.training.bh",
   },
-  mapsHref: "https://maps.app.goo.gl/roveiLnUGFJL1KaQ7",
+  mapsHref: "https://maps.app.goo.gl/K9jT4ywsyC7prgN47",
   mapsEmbed:
-    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3579.094215278784!2d50.5332850759381!3d26.22591697706318!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e49a8ad0504e765%3A0x153924e650d9972b!2sAl%20Salam%20Training%20Centre!5e0!3m2!1sen!2sbh!4v1722426462615!5m2!1sen!2sbh",
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1789.3!2d50.5362398!3d26.2402688!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e49a564aebe2831%3A0x36f5121a9de3d323!2sAl%20Salam%20training%20center!5e0!3m2!1sen!2sbh!4v1796298716440!5m2!1sen!2sbh",
   address: {
     en: ["Al Salam Training Centre W.L.L", "Flat 131, Building 79, Road 2802, Block 428", "Al Seef, Kingdom of Bahrain"],
     ar: ["مركز السلام للتدريب ذ.م.م", "شقة 131، مبنى 79، طريق 2802، مجمع 428", "السيف، مملكة البحرين"],

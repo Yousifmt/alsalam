@@ -6,6 +6,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import { ArrowUpRight, Clock, Globe, Laptop2, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { trackSpotlight } from "@/components/fx/spotlight-card";
+import { forgetBox, pointerIn } from "@/lib/pointer";
 import type { Course } from "@/lib/courses";
 import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -44,14 +45,16 @@ export function CourseCard({
       onPointerMove={(e) => {
         trackSpotlight(e);
         if (reduce || e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set((e.clientX - r.left) / r.width - 0.5);
-        my.set((e.clientY - r.top) / r.height - 0.5);
+        const p = pointerIn(e);
+        mx.set(p.x / p.w - 0.5);
+        my.set(p.y / p.h - 0.5);
       }}
-      onPointerLeave={() => {
+      onPointerLeave={(e) => {
+        forgetBox(e);
         mx.set(0);
         my.set(0);
       }}
+      onPointerCancel={forgetBox}
       style={{ rotateX, rotateY, transformPerspective: 1200 }}
       className={cn("spotlight glass-card group relative flex h-full flex-col overflow-hidden rounded-[28px]", className)}
     >
@@ -65,6 +68,7 @@ export function CourseCard({
             fill
             sizes="(min-width: 1024px) 600px, 100vw"
             priority={priority}
+            draggable={false}
             className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
             data-ai-hint={course.image.aiHint}
           />

@@ -140,7 +140,7 @@ export function CourseDetail({ slug }: { slug: CourseSlug }) {
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-amber to-primary text-[#170b02] shadow-[0_10px_40px_-6px_rgba(245,130,31,0.75)] md:h-20 md:w-20 md:rounded-3xl">
               <Icon className="h-7 w-7 md:h-10 md:w-10" />
             </span>
-            <bdi className="text-gradient-silver pb-[0.08em]">{course.title}</bdi>
+            <bdi className="text-gradient-silver">{course.title}</bdi>
           </h1>
 
           <p className="hero-in mt-6 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg" style={enterDelay(240)}>
