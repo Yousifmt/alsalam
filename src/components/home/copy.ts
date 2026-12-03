@@ -111,7 +111,7 @@ const en: HomeCopy = {
     title: "Four steps to certified",
     steps: [
       { title: "Choose your track", body: "A+ if you’re new to IT, Security+ if you know networking." },
-      { title: "Register in minutes", body: "Message us on WhatsApp or send the form." },
+      { title: "Register in minutes", body: "Fill in the short form on our website." },
       { title: "Join the next batch", body: "New batches start every month." },
       { title: "Get certified", body: "Walk out exam-ready and career-ready." },
     ],
@@ -125,7 +125,7 @@ const en: HomeCopy = {
         a: "Not for CompTIA A+. For CompTIA Security+, basic networking knowledge helps.",
       },
       { q: "Are the courses in person?", a: "Yes, all courses run in person at our centre in Al Seef, Bahrain." },
-      { q: "When does the next batch start?", a: "Every month. Message us on WhatsApp to reserve your seat." },
+      { q: "When does the next batch start?", a: "Every month. Register on our website to reserve your seat." },
       { q: "How long are the courses?", a: "CompTIA A+ takes one month; CompTIA Security+ takes two weeks." },
     ],
     side: {
@@ -196,7 +196,7 @@ const ar: HomeCopy = {
     title: "أربع خطوات نحو شهادتك",
     steps: [
       { title: "اختر مسارك", body: `${A_PLUS} للمبتدئين، و${SEC_PLUS} لمن يعرف الشبكات.` },
-      { title: "سجّل في دقائق", body: "راسلنا على واتساب أو عبّئ النموذج." },
+      { title: "سجّل في دقائق", body: "عبّئ النموذج القصير في موقعنا." },
       { title: "انضم إلى الدفعة القادمة", body: "دفعات جديدة تنطلق كل شهر." },
       { title: "احصل على شهادتك", body: "اخرج جاهزًا للاختبار ولسوق العمل." },
     ],
@@ -210,7 +210,7 @@ const ar: HomeCopy = {
         a: `لا لدورة ${A_PLUS}. أما ${SEC_PLUS} فتساعدك فيها معرفة أساسيات الشبكات.`,
       },
       { q: "هل الدورات حضورية؟", a: "نعم، جميع الدورات حضورية في مركزنا بمنطقة السيف في البحرين." },
-      { q: "متى تبدأ الدفعة القادمة؟", a: "كل شهر. راسلنا على واتساب لحجز مقعدك." },
+      { q: "متى تبدأ الدفعة القادمة؟", a: "كل شهر. سجّل في موقعنا لحجز مقعدك." },
       { q: "ما مدة الدورات؟", a: `${A_PLUS} شهر واحد، و${SEC_PLUS} أسبوعان.` },
     ],
     side: {

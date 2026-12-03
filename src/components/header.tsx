@@ -6,11 +6,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Instagram, Linkedin, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, ClipboardPen, Instagram, Linkedin, Menu, Phone, X } from "lucide-react";
 import { useLanguage, type Lang } from "@/components/lang-context";
 import { Aurora } from "@/components/fx/aurora";
-import { TikTokIcon, WhatsAppIcon } from "@/components/fx/icons";
-import { SITE, WA_MESSAGES, whatsappLink } from "@/lib/site";
+import { TikTokIcon } from "@/components/fx/icons";
+import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -56,7 +56,6 @@ export default function Header() {
   }, [open]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const registerHref = whatsappLink(WA_MESSAGES.register[lang]);
   const cta = isArabic ? "سجّل الآن" : "Register now";
 
   return (
@@ -129,15 +128,13 @@ export default function Header() {
             <div className="flex items-center gap-2">
               <LangToggle className="hidden sm:flex" />
               <LangSwitchCompact className="sm:hidden" />
-              <a
-                href={registerHref}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/register"
                 className="btn-glow hidden h-10 items-center gap-1.5 rounded-full px-5 text-sm font-semibold sm:inline-flex md:h-11"
               >
                 {cta}
                 <ArrowUpRight className="h-4 w-4" />
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
@@ -157,7 +154,6 @@ export default function Header() {
           <MobileMenu
             lang={lang}
             isActive={isActive}
-            registerHref={registerHref}
             onClose={() => setOpen(false)}
           />
         )}
@@ -222,12 +218,10 @@ function LangSwitchCompact({ className }: { className?: string }) {
 function MobileMenu({
   lang,
   isActive,
-  registerHref,
   onClose,
 }: {
   lang: Lang;
   isActive: (href: string) => boolean;
-  registerHref: string;
   onClose: () => void;
 }) {
   const isArabic = lang === "ar";
@@ -279,15 +273,14 @@ function MobileMenu({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6, ease: EASE }}
         >
-          <a
-            href={registerHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/register"
+            onClick={onClose}
             className="btn-glow flex h-14 w-full items-center justify-center gap-2 rounded-full text-base font-semibold"
           >
-            <WhatsAppIcon className="h-5 w-5" />
-            {isArabic ? "سجّل عبر واتساب" : "Register on WhatsApp"}
-          </a>
+            <ClipboardPen className="h-5 w-5" />
+            {isArabic ? "سجّل الآن" : "Register now"}
+          </Link>
           <a
             href={SITE.phoneHref}
             className="btn-glass flex h-14 w-full items-center justify-center gap-2 rounded-full text-base font-medium"

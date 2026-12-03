@@ -40,7 +40,6 @@ type Course = {
   duration: string;
   mode: string;
   startDate: string;
-  registrationLink: string;
   image: { src: string; aiHint?: string };
   outcomes: string[];
   prerequisites?: string[];
@@ -59,8 +58,6 @@ const COURSE_MAP: Record<string, Course> = {
     duration: "1 Month",
     mode: "In-person",
     startDate: "New batches every month",
-    registrationLink:
-      "https://wa.me/97317686200?text=I'm%20interested%20in%20the%20CompTIA%20A%2B%20course.",
     image: {
       src: "/images/Information-Technology.jpg",
       aiHint: "computer technician and hardware",
@@ -97,8 +94,6 @@ const COURSE_MAP: Record<string, Course> = {
     duration: "2 Weeks",
     mode: "In-person",
     startDate: "New batches every month",
-    registrationLink:
-      "https://wa.me/97317686200?text=I'm%20interested%20in%20the%20CompTIA%20Security%2B%20course.",
     image: { src: "/images/cybersecurity.jpg", aiHint: "cybersecurity network" },
     outcomes: [
       "Identify and mitigate threats, attacks, vulnerabilities",
@@ -201,13 +196,7 @@ export default async function CourseDetailsPage({ params }: PageProps) {
             </Reveal>
             <Reveal delay={200} className="mt-6 flex flex-wrap gap-4">
               <Button asChild size="lg">
-                <Link
-                  href={course.registrationLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Register Now
-                </Link>
+                <Link href="/register">Register Now</Link>
               </Button>
             </Reveal>
           </div>
@@ -344,13 +333,7 @@ export default async function CourseDetailsPage({ params }: PageProps) {
 
                     <div className="pt-2 flex flex-col gap-3">
                       <Button asChild>
-                        <Link
-                          href={course.registrationLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Register Now
-                        </Link>
+                        <Link href="/register">Register Now</Link>
                       </Button>
                     </div>
                   </CardContent>

@@ -20,8 +20,6 @@ export type CourseCopy = {
   prerequisites: string[];
   audience: string[];
   syllabus: { title: string; points: string[] }[];
-  /** Prefilled WhatsApp message for "Register now" */
-  registrationMessage: string;
 };
 
 export type Course = {
@@ -63,7 +61,6 @@ export const COURSES: Course[] = [
         { title: "Operating Systems", points: ["Windows, macOS, Linux basics", "Installations & imaging"] },
         { title: "Troubleshooting", points: ["Boot issues", "Peripherals", "Documentation & tickets"] },
       ],
-      registrationMessage: "I'm interested in the CompTIA A+ course.",
     },
     ar: {
       description: "أساسك في العتاد وأنظمة التشغيل والدعم التقني.",
@@ -98,7 +95,6 @@ export const COURSES: Course[] = [
           points: ["مشاكل التشغيل", "مشاكل الأجهزة الملحقة بالكمبيوتر", "التوثيق وتذاكر الدعم"],
         },
       ],
-      registrationMessage: "أنا مهتم بدورة CompTIA A+",
     },
   },
   {
@@ -128,7 +124,6 @@ export const COURSES: Course[] = [
         { title: "Secure Architecture", points: ["Zero Trust, segmentation", "Cloud & hybrid controls"] },
         { title: "IR & Forensics", points: ["Playbooks & triage", "Evidence handling basics"] },
       ],
-      registrationMessage: "I'm interested in the CompTIA Security+ course.",
     },
     ar: {
       description: "التهديدات، والبنية الآمنة، والاستجابة للحوادث.",
@@ -157,7 +152,6 @@ export const COURSES: Course[] = [
           points: ["كتيبات الاستجابة والفرز الأولي", "أساسيات التعامل مع الأدلة"],
         },
       ],
-      registrationMessage: "أنا مهتم بدورة CompTIA Security+",
     },
   },
 ];

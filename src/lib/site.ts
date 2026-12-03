@@ -34,17 +34,9 @@ export function whatsappLink(message?: string) {
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
-export const WA_MESSAGES: Record<"general" | "reserve" | "register", Record<Lang, string>> = {
+export const WA_MESSAGES: Record<"general", Record<Lang, string>> = {
   general: {
     en: "Hello! I'd like to know more about your courses.",
     ar: "مرحبًا! أرغب بمعرفة المزيد عن دوراتكم.",
-  },
-  reserve: {
-    en: "Hello! I'd like to reserve a seat in your next batch.",
-    ar: "مرحبًا! أرغب بحجز مقعد في الدفعة القادمة.",
-  },
-  register: {
-    en: "Hello! I'd like to register for one of your courses.",
-    ar: "مرحبًا! أرغب بالتسجيل في إحدى دوراتكم.",
   },
 };

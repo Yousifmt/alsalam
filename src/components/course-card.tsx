@@ -8,7 +8,6 @@ import { useLanguage } from "@/components/lang-context";
 import { trackSpotlight } from "@/components/fx/spotlight-card";
 import { forgetBox, pointerIn } from "@/lib/pointer";
 import type { Course } from "@/lib/courses";
-import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<Course["icon"], LucideIcon> = { Laptop2, ShieldCheck };
@@ -109,15 +108,13 @@ export function CourseCard({
         </ul>
 
         <div className="relative z-10 mt-auto flex gap-3 pt-7">
-          <a
-            href={whatsappLink(c.registrationMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/register"
             className="btn-glow inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold"
           >
             {L.register}
             <ArrowUpRight className="h-4 w-4" />
-          </a>
+          </Link>
           <Link
             href={href}
             className="btn-glass inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium"

@@ -18,7 +18,6 @@ import { Magnetic } from "@/components/fx/magnetic";
 import { NetworkCanvas } from "@/components/fx/network-canvas";
 import { RotatingWords } from "@/components/fx/rotating-words";
 import { enterDelay } from "@/components/fx/section-heading";
-import { WA_MESSAGES, whatsappLink } from "@/lib/site";
 import { useScrollRange } from "@/hooks/use-scroll-range";
 import { forgetBox, pointerIn } from "@/lib/pointer";
 import { cn } from "@/lib/utils";
@@ -111,15 +110,13 @@ export function Hero() {
               style={enterDelay(360)}
             >
               <Magnetic className="w-full sm:w-auto">
-                <a
-                  href={whatsappLink(WA_MESSAGES.reserve[lang])}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/register"
                   className="btn-glow group inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full px-8 text-base font-semibold sm:w-auto"
                 >
                   {t.ctaPrimary}
                   <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                </Link>
               </Magnetic>
               <Magnetic className="w-full sm:w-auto">
                 <Link

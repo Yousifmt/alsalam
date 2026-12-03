@@ -2,29 +2,28 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, ClipboardPen, Phone } from "lucide-react";
 import { useLanguage } from "@/components/lang-context";
 import { Reveal } from "@/components/reveal";
 import { Eyebrow } from "@/components/fx/section-heading";
 import { Magnetic } from "@/components/fx/magnetic";
-import { WhatsAppIcon } from "@/components/fx/icons";
-import { SITE, WA_MESSAGES, whatsappLink } from "@/lib/site";
+import { SITE } from "@/lib/site";
 
 /** Closing call-to-action panel shared by several pages. */
 export function CtaBand() {
-  const { lang, isArabic } = useLanguage();
+  const { isArabic } = useLanguage();
   const t = isArabic
     ? {
         eyebrow: "التسجيل مفتوح",
-        title: "فصلك القادم يبدأ برسالة واحدة.",
-        primary: "احجز عبر واتساب",
+        title: "فصلك القادم يبدأ بخطوة واحدة.",
+        primary: "سجّل الآن",
         secondary: `اتصل على ${SITE.phone}`,
         tertiary: "تفضّل الكتابة؟ أرسل لنا رسالة",
       }
     : {
         eyebrow: "Registration open",
-        title: "Your next chapter starts with one message.",
-        primary: "Reserve on WhatsApp",
+        title: "Your next chapter starts with one step.",
+        primary: "Register now",
         secondary: `Call ${SITE.phone}`,
         tertiary: "Prefer to write? Send us a message",
       };
@@ -55,15 +54,13 @@ export function CtaBand() {
 
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Magnetic className="w-full sm:w-auto">
-                <a
-                  href={whatsappLink(WA_MESSAGES.reserve[lang])}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/register"
                   className="btn-glow inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full px-8 text-base font-semibold sm:w-auto"
                 >
-                  <WhatsAppIcon className="h-5 w-5" />
+                  <ClipboardPen className="h-5 w-5" />
                   {t.primary}
-                </a>
+                </Link>
               </Magnetic>
               <Magnetic className="w-full sm:w-auto">
                 <a

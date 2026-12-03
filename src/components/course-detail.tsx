@@ -27,7 +27,7 @@ import { Magnetic } from "@/components/fx/magnetic";
 import { Eyebrow, enterDelay } from "@/components/fx/section-heading";
 import { SpotlightCard } from "@/components/fx/spotlight-card";
 import { getCourse, type Course, type CourseSlug } from "@/lib/courses";
-import { SITE, whatsappLink } from "@/lib/site";
+import { SITE } from "@/lib/site";
 
 const ICONS: Record<Course["icon"], LucideIcon> = { Laptop2, ShieldCheck };
 
@@ -53,8 +53,6 @@ export function CourseDetail({ slug }: { slug: CourseSlug }) {
   const { scrollY } = useScroll();
   const imageY = useTransform(scrollY, [0, 700], [0, reduce ? 0 : 140]);
   const imageScale = useTransform(scrollY, [0, 700], [1.06, reduce ? 1.06 : 1.16]);
-
-  const registerHref = whatsappLink(c.registrationMessage);
 
   const t = isArabic
     ? {
@@ -158,15 +156,13 @@ export function CourseDetail({ slug }: { slug: CourseSlug }) {
 
           <div className="hero-in mt-10 flex flex-col gap-3 sm:flex-row" style={enterDelay(400)}>
             <Magnetic className="w-full sm:w-auto">
-              <a
-                href={registerHref}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/register"
                 className="btn-glow inline-flex h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-base font-semibold sm:w-auto"
               >
                 {t.register}
                 <ArrowUpRight className="h-5 w-5" />
-              </a>
+              </Link>
             </Magnetic>
             <Magnetic className="w-full sm:w-auto">
               <Link
@@ -303,15 +299,13 @@ export function CourseDetail({ slug }: { slug: CourseSlug }) {
                     ))}
                   </dl>
 
-                  <a
-                    href={registerHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href="/register"
                     className="btn-glow mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold"
                   >
                     {t.register}
                     <ArrowUpRight className="h-4 w-4" />
-                  </a>
+                  </Link>
                   <a
                     href={SITE.phoneHref}
                     className="btn-glass mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-medium"
