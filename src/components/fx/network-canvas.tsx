@@ -9,6 +9,7 @@ type Particle = { x: number; y: number; vx: number; vy: number; r: number; tone:
 const TONES = ["245,130,31", "129,140,248", "226,232,255"] as const;
 const POINTER_RADIUS = 190;
 const FRAME_MS = 1000 / 30;
+const STEP_MS = 1000 / 60; // one movement step
 
 /**
  * Interactive "network" background: drifting nodes that link up when close,
@@ -166,19 +167,28 @@ export function NetworkCanvas({ className }: { className?: string }) {
     // The browser is only woken for frames that are drawn. Asking for every screen refresh and
     // skipping most of them made it redo the page's animations 144 times a second on fast screens.
     const next = () => {
-      // a little short of a frame: requestAnimationFrame then waits for the screen's next refresh
-      timer = window.setTimeout(() => (raf = requestAnimationFrame(loop)), FRAME_MS - 3);
+      // Well short of a frame: timers often fire late (up to 16ms on Windows), and
+      // requestAnimationFrame then waits for the screen's next refresh anyway
+      timer = window.setTimeout(() => (raf = requestAnimationFrame(loop)), FRAME_MS - 9);
     };
-    const loop = () => {
+    let movedAt = 0;
+    let owed = 0; // time not yet turned into movement
+    const loop = (now: number) => {
       next();
-      if (document.documentElement.hasAttribute("data-scrolling")) return;
-      move(); // two steps per drawn frame keep the same speed as 60fps
-      move();
+      // Same drifting speed (60 steps a second) however many frames actually get drawn
+      owed += Math.min(100, now - movedAt);
+      movedAt = now;
+      if (document.documentElement.hasAttribute("data-scrolling")) {
+        owed = 0;
+        return;
+      }
+      for (; owed >= STEP_MS; owed -= STEP_MS) move();
       draw();
     };
     const start = () => {
       if (running || reduceMotion) return;
       running = true;
+      movedAt = performance.now();
       raf = requestAnimationFrame(loop);
     };
     const stop = () => {
