@@ -14,7 +14,7 @@ export default function Footer() {
 
   const t = isArabic
     ? {
-        tagline: "نُمكّن المسيرات المهنية عبر تدريب معتمد.",
+        tagline: "تدريب معتمد يبني مستقبلك المهني.",
         explore: "روابط سريعة",
         links: [
           { href: "/", label: "الرئيسية" },
@@ -30,7 +30,7 @@ export default function Footer() {
         wordmark: "السلام",
       }
     : {
-        tagline: "Empowering Careers Through Certified Training.",
+        tagline: "Certified training that builds your career.",
         explore: "Quick Links",
         links: [
           { href: "/", label: "Home" },

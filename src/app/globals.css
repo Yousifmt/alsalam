@@ -355,8 +355,18 @@
     animation-delay: var(--delay, 0ms);
   }
 
+  /* A soft round light (384px radius) that follows the pointer by transform only */
   .hero-spot {
-    background: radial-gradient(640px circle at var(--hx, 72%) var(--hy, 38%), rgb(245 130 31 / 0.1), transparent 60%);
+    will-change: transform;
+  }
+  .hero-spot::before {
+    content: "";
+    position: absolute;
+    left: calc(72% - 384px);
+    top: calc(38% - 384px);
+    width: 768px;
+    height: 768px;
+    background: radial-gradient(closest-side, rgb(245 130 31 / 0.1), transparent);
   }
 
   /* Turns the Google Maps embed into a dark map */
@@ -396,7 +406,7 @@ img {
   animation-play-state: paused !important;
 }
 
-/* Looping animations hold still while the page is moving (see components/fx/smooth-scroll.tsx).
+/* Looping animations hold still while the page is moving (see components/fx/scroll-flag.tsx).
    One-time entrances are not matched, so content still appears as you scroll. */
 html[data-scrolling] :is([class*="animate-"], .month-cell),
 html[data-scrolling] .border-beam::before,

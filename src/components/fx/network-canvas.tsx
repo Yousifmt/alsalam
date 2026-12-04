@@ -162,12 +162,16 @@ export function NetworkCanvas({ className }: { className?: string }) {
       }
     };
 
-    let drawnAt = 0;
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      // -2: screens don't tick exactly every 16.7ms, and a late frame shouldn't wait for the next one
-      if (now - drawnAt < FRAME_MS - 2 || document.documentElement.hasAttribute("data-scrolling")) return;
-      drawnAt = now;
+    let timer = 0;
+    // The browser is only woken for frames that are drawn. Asking for every screen refresh and
+    // skipping most of them made it redo the page's animations 144 times a second on fast screens.
+    const next = () => {
+      // a little short of a frame: requestAnimationFrame then waits for the screen's next refresh
+      timer = window.setTimeout(() => (raf = requestAnimationFrame(loop)), FRAME_MS - 3);
+    };
+    const loop = () => {
+      next();
+      if (document.documentElement.hasAttribute("data-scrolling")) return;
       move(); // two steps per drawn frame keep the same speed as 60fps
       move();
       draw();
@@ -179,6 +183,7 @@ export function NetworkCanvas({ className }: { className?: string }) {
     };
     const stop = () => {
       running = false;
+      window.clearTimeout(timer);
       cancelAnimationFrame(raf);
     };
     const sync = () => (onScreen && !document.hidden ? start() : stop());

@@ -49,9 +49,8 @@ export function Hero() {
       ref={ref}
       onPointerMove={(e) => {
         const p = pointerIn(e);
-        // Written on the glow layer itself, so only that layer is restyled, not the whole hero
-        spotRef.current?.style.setProperty("--hx", `${p.x}px`);
-        spotRef.current?.style.setProperty("--hy", `${p.y}px`);
+        // The glow is moved, never repainted: its resting place is 72% / 38% (.hero-spot)
+        if (spotRef.current) spotRef.current.style.transform = `translate3d(${p.x - p.w * 0.72}px, ${p.y - p.h * 0.38}px, 0)`;
         if (reduce || e.pointerType !== "mouse") return;
         px.set(p.x / p.w - 0.5);
         py.set(p.y / p.h - 0.5);

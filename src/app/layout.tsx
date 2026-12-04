@@ -7,7 +7,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { LanguageProvider } from "@/components/lang-context";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
 import { PauseOffscreen } from "@/components/fx/pause-offscreen";
-import { SmoothScroll } from "@/components/fx/smooth-scroll";
+import { ScrollFlag } from "@/components/fx/scroll-flag";
+import { SteppedAnimations } from "@/components/fx/stepped-animations";
 import { FloatingWhatsApp } from "@/components/fx/floating-whatsapp";
 import { PublicOnly } from "@/components/public-only";
 import type { Lang } from "@/lib/site";
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     "Globally recognized CompTIA A+ and Security+ certification training, in person at Al-Salam Training Centre in Al Seef, Bahrain. New batches every month.",
   openGraph: {
     title: "Al-Salam Training Centre",
-    description: "Empowering Careers Through Certified Training — CompTIA A+ & Security+ in Bahrain.",
+    description: "Certified training that builds your career — CompTIA A+ & Security+ in Bahrain.",
     images: [{ url: "/images/logo.png" }],
     type: "website",
   },
@@ -55,7 +56,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header />
           </PublicOnly>
           <PauseOffscreen />
-          <SmoothScroll />
+          <ScrollFlag />
+          <SteppedAnimations />
           <main className="flex-grow">{children}</main>
           <PublicOnly>
             <Footer />
