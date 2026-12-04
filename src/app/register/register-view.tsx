@@ -15,8 +15,9 @@ import { WhatsAppIcon } from "@/components/fx/icons";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { PhoneInput } from "@/components/phone-input";
 import { db } from "@/lib/firebase";
-import { latinDigits, LIMITS, REGISTRATIONS } from "@/lib/registrations";
+import { COUNTRY_CODE, LIMITS, LOCAL_PHONE, REGISTRATIONS } from "@/lib/registrations";
 import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -76,23 +77,13 @@ type Errors = (typeof COPY)["en"]["errors"];
 const schema = (e: Errors) =>
   z.object({
     fullName: z.string().trim().min(2, e.name).max(LIMITS.name, e.name),
-    phone: z.string().regex(/^[0-9]{8}$/, e.phone), // the part after +973
+    phone: z.string().regex(LOCAL_PHONE, e.phone), // the part after +973
     major: z.string().trim().min(2, e.major).max(LIMITS.major, e.major),
     message: z.string().trim().max(LIMITS.message),
     website: z.string(), // honeypot: hidden from people, filled in by spam bots
   });
 
 type Values = z.infer<ReturnType<typeof schema>>;
-
-const COUNTRY_CODE = "+973";
-
-/** Keeps only the digits of the local number: letters and symbols can't be typed or pasted in. */
-function localDigits(value: string) {
-  let digits = latinDigits(value).replace(/\D/g, "");
-  // A pasted or auto-filled full number: drop the country code, it is already shown
-  if (digits.length > 8) digits = digits.replace(/^(00)?973/, "");
-  return digits.slice(0, 8);
-}
 
 // 16px text at every width: anything smaller makes iPhones zoom in when a field is tapped
 const FIELD =
@@ -308,27 +299,9 @@ export function RegisterView() {
                         <Label icon={Phone} ok={ok.phone}>
                           {t.phone}
                         </Label>
-                        {/* Always left to right: the fixed code first, then the number */}
-                        <div
-                          dir="ltr"
-                          className="flex h-14 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition-[border-color,box-shadow] duration-300 hover:border-white/20 focus-within:border-primary/70 focus-within:shadow-[0_0_24px_-8px_rgba(245,130,31,0.7)] focus-within:ring-1 focus-within:ring-primary/40"
-                        >
-                          <span className="grid select-none place-items-center border-r border-white/10 bg-white/[0.05] px-4 font-medium tabular-nums text-white/70">
-                            {COUNTRY_CODE}
-                          </span>
-                          <FormControl>
-                            <input
-                              {...field}
-                              type="tel"
-                              inputMode="numeric"
-                              pattern="[0-9]*"
-                              autoComplete="tel-national"
-                              enterKeyHint="next"
-                              onChange={(e) => field.onChange(localDigits(e.target.value))}
-                              className="min-w-0 flex-1 bg-transparent px-4 text-base tabular-nums tracking-wider text-white outline-none"
-                            />
-                          </FormControl>
-                        </div>
+                        <FormControl>
+                          <PhoneInput {...field} />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}

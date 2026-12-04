@@ -7,8 +7,10 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { contactFormSchemaEn, contactFormSchemaAr, type ContactFormData } from "./schema";
 import { handleFormSubmission } from "./actions";
 import { useLanguage } from "@/components/lang-context";
+import { PhoneInput } from "@/components/phone-input";
 import { db } from "@/lib/firebase";
 import { MESSAGE_LIMITS, MESSAGES } from "@/lib/messages";
+import { COUNTRY_CODE } from "@/lib/registrations";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,18 +22,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Send } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
 // Glass-style fields that match the site's dark theme
 const FIELD =
   "rounded-xl border-white/10 bg-white/[0.04] px-4 transition-colors placeholder:text-white/30 hover:border-white/20 focus-visible:border-primary/60 focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:ring-offset-0";
 const INPUT = `h-12 ${FIELD}`;
 
-/** While the phone is still just the prefix, typing must continue after it, wherever the tap landed. */
-function afterPrefix(e: React.SyntheticEvent<HTMLInputElement>) {
-  const input = e.currentTarget;
-  if (input.value === "+973") requestAnimationFrame(() => input.setSelectionRange(4, 4));
-}
 const SELECT =
   "h-12 rounded-xl border-white/10 bg-white/[0.04] px-4 transition-colors hover:border-white/20 focus:border-primary/60 focus:ring-1 focus:ring-primary/40 focus:ring-offset-0";
 
@@ -90,7 +86,7 @@ export function ContactForm() {
     resolver: zodResolver(isArabic ? contactFormSchemaAr : contactFormSchemaEn),
     defaultValues: {
       fullName: "",
-      phone: "+973",
+      phone: "",
       major: "",
       courseOfInterest: "CompTIA Security+",
       message: "",
@@ -109,7 +105,9 @@ export function ContactForm() {
     await Promise.race([write, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 15000))]);
   }
 
-  async function onSubmit(data: ContactFormData) {
+  async function onSubmit(values: ContactFormData) {
+    // saved and emailed as the full number
+    const data = { ...values, phone: COUNTRY_CODE + values.phone };
     startTransition(async () => {
       // Two routes to the staff: the dashboard and the centre's email. One arriving is enough.
       const [saved, mailed] = await Promise.allSettled([save(data), handleFormSubmission(data)]);
@@ -158,18 +156,7 @@ export function ContactForm() {
                   <FormItem>
                     <FormLabel>{t.phone}</FormLabel>
                     <FormControl>
-                      <Input
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="tel"
-                        dir="ltr"
-                        className={cn(INPUT, isArabic && "text-right")}
-                        placeholder="+973"
-                        maxLength={MESSAGE_LIMITS.phone}
-                        {...field}
-                        onFocus={afterPrefix}
-                        onClick={afterPrefix}
-                      />
+                      <PhoneInput {...field} className="h-12" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

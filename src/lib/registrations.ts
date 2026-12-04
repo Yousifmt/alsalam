@@ -25,6 +25,10 @@ export const STATUS_COLORS: Record<Status, string> = {
 
 export const LIMITS = { name: 80, phone: 20, major: 60, message: 1000, note: 1000 };
 
+// Both public forms fix Bahrain's code and take the 8 digits after it
+export const COUNTRY_CODE = "+973";
+export const LOCAL_PHONE = /^[0-9]{8}$/;
+
 export type Note = { text: string; by: string; at: number };
 
 export type Registration = {
